@@ -612,25 +612,27 @@ export function InvitationCard({
         </section>
       )}
 
-      {/* Subtle host callout at bottom to send personalized WhatsApp invites */}
-      <div className="no-print border-t border-[#C9A65C]/30 pt-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-0.5">
-          <p className="font-display text-lg font-semibold text-[#1F1B18]">
-            Send a Personalized Invite on WhatsApp
-          </p>
-          <p className="text-xs sm:text-sm text-[#5C524A]">
-            Add a guest’s name, choose Nikah, Aqd Dinner, Valima, or Gratitude mode, and share in one tap.
-          </p>
+      {/* Subtle host callout at bottom — shown only on the master link */}
+      {!isPersonalized && (
+        <div className="no-print border-t border-[#C9A65C]/30 pt-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-0.5">
+            <p className="font-display text-lg font-semibold text-[#1F1B18]">
+              Send a Personalized Invite on WhatsApp
+            </p>
+            <p className="text-xs sm:text-sm text-[#5C524A]">
+              Add a guest’s name, choose Nikah, Aqd Dinner, Valima, or Gratitude mode, and share in one tap.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenStudio}
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 bg-[#1F1B18] hover:bg-[#3A322C] text-[#FBF8F3] text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Share2 className="w-4 h-4 text-[#C9A65C]" />
+            <span>Open WhatsApp Sender</span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onOpenStudio}
-          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 bg-[#1F1B18] hover:bg-[#3A322C] text-[#FBF8F3] text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          <Share2 className="w-4 h-4 text-[#C9A65C]" />
-          <span>Open WhatsApp Sender</span>
-        </button>
-      </div>
+      )}
     </div>
   );
 }

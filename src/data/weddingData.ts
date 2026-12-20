@@ -300,6 +300,9 @@ export function buildPersonalizedUrl(
   if (params.note?.trim()) {
     url.searchParams.set('note', params.note.trim());
   }
+  if (!url.search) {
+    url.searchParams.set('g', '1');
+  }
   return url.toString();
 }
 
@@ -317,7 +320,20 @@ export function parsePersonalizedUrl(search: string): PersonalizedParams & { ini
   const rawMode = sp.get('mode') as CardMode | null;
   const mode: CardMode = rawMode === 'thanks' ? 'thanks' : 'invite';
   const note = sp.get('note') || '';
-  const view = sp.get('view') === 'studio' || sp.get('studio') === '1' ? 'studio' : 'card';
+  const isStudioRequested = sp.get('view') === 'studio' || sp.get('studio') === '1';
+  const view: 'card' | 'studio' = isStudioRequested ? 'studio' : 'card';
+
+  const hasGuestParam =
+    !isStudioRequested &&
+    (sp.has('g') ||
+      Boolean(to.trim()) ||
+      sp.has('h') ||
+      sp.has('hc') ||
+      sp.has('fam') ||
+      sp.has('invite') ||
+      sp.has('lang') ||
+      sp.has('mode') ||
+      sp.has('note'));
 
   return {
     to,
@@ -328,7 +344,7 @@ export function parsePersonalizedUrl(search: string): PersonalizedParams & { ini
     lang,
     mode,
     note,
-    isPersonalized: Boolean(to.trim() || sp.has('invite') || sp.get('mode') === 'thanks'),
+    isPersonalized: hasGuestParam,
     initialView: view,
   };
 }

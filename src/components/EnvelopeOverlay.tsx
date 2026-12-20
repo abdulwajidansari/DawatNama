@@ -114,6 +114,7 @@ export function EnvelopeOverlay({
 
         <button
           type="button"
+          data-sound="envelope"
           onClick={onOpen}
           className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-8 py-3 bg-[#C9A65C] hover:bg-[#D5B570] active:scale-[0.98] text-[#1A1816] font-medium text-sm sm:text-base transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5D4AD] whitespace-nowrap"
         >
