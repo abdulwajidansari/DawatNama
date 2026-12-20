@@ -1,0 +1,6 @@
+{
+  "name": "Dawat Nama — Ahmed Raza & Binish Anam",
+  "description": "Personalized bilingual digital wedding, Aqd dinner, and Valima invitation with WhatsApp guest sharing and Izhar-e-Tashakkur mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

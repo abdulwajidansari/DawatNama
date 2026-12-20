@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Lora", Georgia, serif;
+  --font-urdu: "Noto Nastaliq Urdu", "Amiri", serif;
+  --font-arabic: "Amiri", serif;
+
+  --color-ivory: #FBF8F3;
+  --color-alabaster: #F4EFE6;
+  --color-plum: #5E1159;
+  --color-plum-deep: #430A3F;
+  --color-maroon: #4A191B;
+  --color-gold: #A67C2E;
+  --color-gold-light: #C9A65C;
+  --color-gold-pale: #E5D4AD;
+  --color-ink: #1F1B18;
+  --color-ink-muted: #5C524A;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-body {
+    font-family: var(--font-body);
+  }
+
+  .font-urdu {
+    font-family: var(--font-urdu);
+    line-height: 2.25;
+  }
+
+  .font-urdu-tight {
+    font-family: var(--font-urdu);
+    line-height: 1.9;
+  }
+
+  .font-arabic {
+    font-family: var(--font-arabic);
+    line-height: 1.85;
+  }
+}
+
+/* Subtle damask texture mirroring the attached printed invitation card */
+.damask-bg {
+  background-color: #FBF8F3;
+  background-image: url("data:image/svg+xml,%3Csvg width='96' height='96' viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C9A65C' stroke-opacity='0.14' stroke-width='0.9'%3E%3Cpath d='M48 8c8 10 18 14 28 16-8 10-10 18-10 24 0 6 2 14 10 24-10 2-20 6-28 16-8-10-18-14-28-16 8-10 10-18 10-24 0-6-2-14-10-24 10-2 20-6 28-16z'/%3E%3Cpath d='M48 24c4 5 9 8 14 10-4 5-5 9-5 14s1 9 5 14c-5 2-10 5-14 10-4-5-9-8-14-10 4-5 5-9 5-14s-1-9-5-14c5-2 10-5 14-10z'/%3E%3Ccircle cx='48' cy='48' r='3.5'/%3E%3Cpath d='M0 0c8 10 18 14 28 16M96 0c-8 10-18 14-28 16M0 96c8-10 18-14 28-16M96 96c-8-10-18-14-28-16'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Charcoal vertical pinstripe motif honoring the printed Urdu card border */
+.charcoal-stripe-bg {
+  background-color: #1A1816;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(201, 166, 92, 0.08) 0px,
+    rgba(201, 166, 92, 0.08) 2px,
+    transparent 2px,
+    transparent 16px
+  );
+}
+
+/* Subtle ceremonial card shadow */
+.card-shadow {
+  box-shadow:
+    0 24px 60px -24px rgba(31, 27, 24, 0.16),
+    0 4px 16px -4px rgba(94, 17, 89, 0.06);
+}
+
+/* Smooth reveal animation using compositor-only properties */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Clean print layout for saving the invitation card as PDF */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .print-card-shell {
+    box-shadow: none !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+}
