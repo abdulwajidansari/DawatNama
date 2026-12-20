@@ -34,8 +34,6 @@ export function EnvelopeOverlay({
   const scopeTitleUr =
     mode === 'thanks'
       ? 'اظہارِ تشکر'
-      : inviteScope === 'aqd_dinner'
-      ? 'دعوتِ طعامِ عقد'
       : inviteScope === 'valima'
       ? 'دعوتِ ولیمہ مسنونہ'
       : inviteScope === 'nikah'
@@ -45,8 +43,6 @@ export function EnvelopeOverlay({
   const scopeTitleEn =
     mode === 'thanks'
       ? 'Heartfelt Gratitude'
-      : inviteScope === 'aqd_dinner'
-      ? 'Aqd Dinner Invitation'
       : inviteScope === 'valima'
       ? 'Valima Invitation'
       : inviteScope === 'nikah'

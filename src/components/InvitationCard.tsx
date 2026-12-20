@@ -22,7 +22,7 @@ interface InvitationCardProps {
   note: string;
   isPersonalized: boolean;
   onChangeLang: (lang: LanguageView) => void;
-  onOpenOriginalCards: (tab: 'full' | 'dinner') => void;
+  onOpenOriginalCards: () => void;
   onReplayEnvelope: () => void;
   onOpenStudio: () => void;
 }
@@ -65,8 +65,7 @@ export function InvitationCard({
   onOpenStudio,
 }: InvitationCardProps) {
   const salutation = formatGuestSalutation(guestName, honorificId, customHonorific, withFamily);
-  const showNikah = inviteScope === 'full' || inviteScope === 'aqd_dinner' || inviteScope === 'nikah';
-  const showAqdDinner = inviteScope === 'full' || inviteScope === 'aqd_dinner';
+  const showNikah = inviteScope === 'full' || inviteScope === 'nikah';
   const showValima = inviteScope === 'full' || inviteScope === 'valima';
 
   const countdownTarget =
@@ -87,18 +86,14 @@ export function InvitationCard({
   }, [countdownTarget]);
 
   const englishHeading =
-    inviteScope === 'aqd_dinner'
-      ? 'Aqd Dinner Invitation'
-      : inviteScope === 'valima'
+    inviteScope === 'valima'
       ? 'Valima Invitation'
       : inviteScope === 'nikah'
       ? 'Wedding Ceremony Invitation'
-      : 'Valima & Wedding Invitation';
+      : 'Wedding & Valima Invitation';
 
   const urduHeading =
-    inviteScope === 'aqd_dinner'
-      ? 'دعوتِ طعامِ عقد'
-      : inviteScope === 'valima'
+    inviteScope === 'valima'
       ? 'دعوتِ ولیمہ مسنونہ'
       : inviteScope === 'nikah'
       ? 'دعوتِ محفلِ عقد'
@@ -106,9 +101,8 @@ export function InvitationCard({
 
   const activeEvents = [
     showNikah ? { key: 'nikah' as const, data: WEDDING_DATA.events.nikah } : null,
-    showAqdDinner ? { key: 'aqdDinner' as const, data: WEDDING_DATA.events.aqdDinner } : null,
     showValima ? { key: 'valima' as const, data: WEDDING_DATA.events.valima } : null,
-  ].filter(Boolean) as { key: 'nikah' | 'aqdDinner' | 'valima'; data: typeof WEDDING_DATA.events.nikah }[];
+  ].filter(Boolean) as { key: 'nikah' | 'valima'; data: typeof WEDDING_DATA.events.nikah }[];
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
@@ -150,7 +144,7 @@ export function InvitationCard({
           )}
           <button
             type="button"
-            onClick={() => onOpenOriginalCards(inviteScope === 'aqd_dinner' ? 'dinner' : 'full')}
+            onClick={() => onOpenOriginalCards()}
             className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs sm:text-sm font-medium text-[#1F1B18] bg-[#FBF8F3] border border-[#C9A65C]/40 hover:bg-[#F4EFE6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ImageIcon className="w-4 h-4 text-[#A67C2E]" />
@@ -345,9 +339,7 @@ export function InvitationCard({
                         </p>
                         <p className="text-sm sm:text-base italic text-[#5C524A] max-w-md mx-auto leading-relaxed">
                           Request the pleasure of your company on the auspicious occasion of the{' '}
-                          {inviteScope === 'aqd_dinner'
-                            ? 'Wedding Ceremony & Aqd Dinner'
-                            : inviteScope === 'valima'
+                          {inviteScope === 'valima'
                             ? 'Valima Reception'
                             : inviteScope === 'nikah'
                             ? 'Wedding Ceremony (Nikah)'
@@ -470,14 +462,11 @@ export function InvitationCard({
 
                       <p className="font-urdu text-sm sm:text-base text-[#4A191B] leading-[2.3] max-w-md mx-auto pt-1">
                         سے رشتہ مناکحت انجام پانا بفضلِ تعالیٰ طے پایا ہے، لہٰذا{' '}
-                        {inviteScope === 'aqd_dinner'
-                          ? 'محفلِ عقد و دعوتِ طعام'
-                          : inviteScope === 'valima'
-                          ? 'ضیافتِ ولیمہ'
+                        {inviteScope === 'valima'
+                          ? 'ضیافتِ ولیمہ میں آپ کی شرکت و طعام کے متمنی:'
                           : inviteScope === 'nikah'
-                          ? 'محفلِ عقد'
-                          : 'محفلِ عقد و ضیافتِ ولیمہ'}{' '}
-                        میں آپ کی شرکت و طعام کے متمنی:
+                          ? 'محفلِ عقد میں آپ کی شرکت و دعاؤں کے متمنی:'
+                          : 'محفلِ عقد میں شرکت اور ضیافتِ ولیمہ میں طعام کے متمنی:'}
                       </p>
 
                       <div className="pt-1 space-y-0.5">
@@ -566,9 +555,7 @@ export function InvitationCard({
             className={`grid gap-5 ${
               activeEvents.length === 1
                 ? 'grid-cols-1 max-w-xl mx-auto'
-                : activeEvents.length === 2
-                ? 'grid-cols-1 md:grid-cols-2'
-                : 'grid-cols-1 md:grid-cols-3'
+                : 'grid-cols-1 md:grid-cols-2'
             }`}
           >
             {activeEvents.map(({ key, data }) => (
@@ -620,7 +607,7 @@ export function InvitationCard({
               Send a Personalized Invite on WhatsApp
             </p>
             <p className="text-xs sm:text-sm text-[#5C524A]">
-              Add a guest’s name, choose Nikah, Aqd Dinner, Valima, or Gratitude mode, and share in one tap.
+              Add a guest’s name, choose Nikah, Valima, or Gratitude mode, and share in one tap.
             </p>
           </div>
           <button

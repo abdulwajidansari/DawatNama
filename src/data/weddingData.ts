@@ -1,4 +1,4 @@
-export type InviteScope = 'full' | 'aqd_dinner' | 'valima' | 'nikah';
+export type InviteScope = 'full' | 'valima' | 'nikah';
 export type CardMode = 'invite' | 'thanks';
 export type LanguageView = 'both' | 'ur' | 'en';
 
@@ -85,12 +85,6 @@ export const WEDDING_DATA = {
       titleUr: 'مکمل دعوت نامہ (محفلِ عقد و دعوتِ ولیمہ)',
       aspect: 'square' as const,
     },
-    aqdDinnerCard: {
-      src: '/assets/aistudio/walima_1836b0e9.jpeg',
-      titleEn: 'Aqd Dinner Card (Friday, 1st January 2027)',
-      titleUr: 'دعوت طعامِ عقد (بروز جمعہ، یکم جنوری 2027ء)',
-      aspect: 'landscape' as const,
-    },
   },
 
   events: {
@@ -110,22 +104,6 @@ export const WEDDING_DATA = {
       startIso: '2027-01-01T16:30:00+05:30',
       icsStart: '20270101T110000Z',
       icsEnd: '20270101T123000Z',
-    },
-    aqdDinner: {
-      id: 'aqd_dinner',
-      titleEn: 'Dinner After Magrib (Aqd Dinner)',
-      titleUr: 'دعوتِ طعامِ عقد',
-      dateEn: 'Friday, 1st January 2027',
-      hijriEn: '22 Rajab-ul-Murajjab 1448 H.',
-      dateUr: '۱ جنوری ۲۰۲۷ء بمطابق ۲۲ رجب المرجب ۱۴۴۸ھ',
-      dayTimeUr: 'بروز جمعہ بعد نمازِ مغرب',
-      timeEn: 'After Namaz-e-Magrib',
-      venueEn: 'Ali Garden Function Hall, Dargah Road, Parbhani',
-      venueUr: 'علی گارڈن فنکشن ہال، درگاہ روڈ، پربھنی',
-      mapsQuery: 'Ali Garden Function Hall Dargah Road Parbhani Maharashtra',
-      startIso: '2027-01-01T18:15:00+05:30',
-      icsStart: '20270101T124500Z',
-      icsEnd: '20270101T160000Z',
     },
     valima: {
       id: 'valima',
@@ -177,15 +155,9 @@ export const HONORIFICS: HonorificOption[] = [
 export const INVITE_SCOPES: { id: InviteScope; labelEn: string; labelUr: string; shortEn: string }[] = [
   {
     id: 'full',
-    labelEn: 'Full Invitation (Nikah, Dinner & Valima)',
-    labelUr: 'مکمل دعوت (عقد، طعام و ولیمہ)',
-    shortEn: 'Nikah + Dinner + Valima',
-  },
-  {
-    id: 'aqd_dinner',
-    labelEn: 'Nikah & Aqd Dinner (1 Jan)',
-    labelUr: 'محفلِ عقد و دعوتِ طعامِ عقد (۱ جنوری)',
-    shortEn: 'Aqd Dinner · 1 Jan',
+    labelEn: 'Full Invitation (Nikah & Valima)',
+    labelUr: 'مکمل دعوت (محفلِ عقد و دعوتِ ولیمہ)',
+    shortEn: 'Nikah + Valima',
   },
   {
     id: 'valima',
@@ -314,7 +286,7 @@ export function parsePersonalizedUrl(search: string): PersonalizedParams & { ini
   const withFamily = sp.get('fam') === '1';
   const rawScope = sp.get('invite') as InviteScope | null;
   const inviteScope: InviteScope =
-    rawScope && ['full', 'aqd_dinner', 'valima', 'nikah'].includes(rawScope) ? rawScope : 'full';
+    rawScope && ['full', 'valima', 'nikah'].includes(rawScope) ? rawScope : 'full';
   const rawLang = sp.get('lang') as LanguageView | null;
   const lang: LanguageView = rawLang && ['both', 'ur', 'en'].includes(rawLang) ? rawLang : 'both';
   const rawMode = sp.get('mode') as CardMode | null;
@@ -411,32 +383,24 @@ export function formatWhatsAppMessage(params: {
   const eventsUr: string[] = [];
   const eventsEn: string[] = [];
 
-  if (params.inviteScope === 'full' || params.inviteScope === 'aqd_dinner' || params.inviteScope === 'nikah') {
-    eventsUr.push(`• *محفلِ عقد:* ۱ جنوری ۲۰۲۷ء بروز جمعہ بعد نمازِ عصر\n  مسجد حضرت بلال، گرینڈ کارنر، پربھنی`);
+  if (params.inviteScope === 'full' || params.inviteScope === 'nikah') {
+    eventsUr.push(`• *محفلِ عقد:* ۱ جنوری ۲۰۲۷ء بمطابق ۲۲ رجب ۱۴۴۸ھ، بروز جمعہ بعد نمازِ عصر\n  مسجد حضرت بلال، گرینڈ کارنر، پربھنی`);
     eventsEn.push(`• *Wedding Ceremony (Nikah):* Friday, 1st Jan 2027 (After Asar)\n  Hazrat Bilal Masjid, Grand Corner, Parbhani`);
   }
-  if (params.inviteScope === 'aqd_dinner' || params.inviteScope === 'full') {
-    eventsUr.push(`• *دعوتِ طعامِ عقد:* ۱ جنوری ۲۰۲۷ء بروز جمعہ بعد نمازِ مغرب\n  علی گارڈن فنکشن ہال، درگاہ روڈ، پربھنی`);
-    eventsEn.push(`• *Aqd Dinner:* Friday, 1st Jan 2027 (After Magrib)\n  Ali Garden Function Hall, Dargah Road, Parbhani`);
-  }
   if (params.inviteScope === 'full' || params.inviteScope === 'valima') {
-    eventsUr.push(`• *دعوتِ ولیمہ:* ۲ جنوری ۲۰۲۷ء بمطابق ۲۳ رجب ۱۴۴۸ھ، بروز ہفتہ بعد نمازِ مغرب\n  علی گارڈن فنکشن ہال، درگاہ روڈ، پربھنی`);
-    eventsEn.push(`• *Valima Reception:* Saturday, 2nd Jan 2027 (23 Rajab 1448 H.), After Magrib\n  Ali Garden Function Hall, Dargah Road, Parbhani`);
+    eventsUr.push(`• *دعوتِ ولیمہ (طعام):* ۲ جنوری ۲۰۲۷ء بمطابق ۲۳ رجب ۱۴۴۸ھ، بروز ہفتہ بعد نمازِ مغرب\n  علی گارڈن فنکشن ہال، درگاہ روڈ، پربھنی`);
+    eventsEn.push(`• *Valima Reception (Dinner):* Saturday, 2nd Jan 2027 (23 Rajab 1448 H.), After Magrib\n  Ali Garden Function Hall, Dargah Road, Parbhani`);
   }
 
   const headingUr =
-    params.inviteScope === 'aqd_dinner'
-      ? 'دعوتِ طعامِ عقد'
-      : params.inviteScope === 'valima'
+    params.inviteScope === 'valima'
       ? 'دعوتِ ولیمہ مسنونہ'
       : params.inviteScope === 'nikah'
       ? 'دعوتِ محفلِ عقد'
-      : 'دعوت نامہ — عقد و ولیمہ';
+      : 'دعوت نامہ — محفلِ عقد و ولیمہ';
 
   const headingEn =
-    params.inviteScope === 'aqd_dinner'
-      ? 'Invitation — Aqd Dinner'
-      : params.inviteScope === 'valima'
+    params.inviteScope === 'valima'
       ? 'Valima Invitation'
       : params.inviteScope === 'nikah'
       ? 'Wedding Ceremony (Nikah) Invitation'
@@ -505,7 +469,7 @@ export function getGoogleMapsUrl(query: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
-export function downloadCalendarEvent(eventKey: 'nikah' | 'aqdDinner' | 'valima'): void {
+export function downloadCalendarEvent(eventKey: 'nikah' | 'valima'): void {
   const ev = WEDDING_DATA.events[eventKey];
   const ics = [
     'BEGIN:VCALENDAR',

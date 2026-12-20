@@ -41,7 +41,6 @@ export default function App() {
   const [showEnvelope, setShowEnvelope] = useState(initial.isPersonalized && initial.initialView === 'card');
 
   const [originalModalOpen, setOriginalModalOpen] = useState(false);
-  const [originalModalTab, setOriginalModalTab] = useState<'full' | 'dinner'>('full');
 
   const [soundOn, setSoundOn] = useState(() => getSoundEnabled());
 
@@ -75,8 +74,7 @@ export default function App() {
     setShowEnvelope(false);
   }
 
-  function handleOpenOriginalCards(tab: 'full' | 'dinner') {
-    setOriginalModalTab(tab);
+  function handleOpenOriginalCards() {
     setOriginalModalOpen(true);
   }
 
@@ -171,9 +169,7 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() =>
-                handleOpenOriginalCards(inviteScope === 'aqd_dinner' ? 'dinner' : 'full')
-              }
+              onClick={() => handleOpenOriginalCards()}
               className="hover:text-[#5E1159] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Printed Card
@@ -221,9 +217,7 @@ export default function App() {
             ) : (
               <button
                 type="button"
-                onClick={() =>
-                  handleOpenOriginalCards(inviteScope === 'aqd_dinner' ? 'dinner' : 'full')
-                }
+                onClick={() => handleOpenOriginalCards()}
                 className="md:hidden min-h-[40px] px-3.5 py-2 text-xs font-medium bg-[#5E1159] hover:bg-[#430A3F] text-[#FBF8F3] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Printed Card
@@ -295,15 +289,6 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-5 text-xs font-medium text-[#5C524A]">
-            {(showHostControls || inviteScope === 'full' || inviteScope === 'aqd_dinner') && (
-              <button
-                type="button"
-                onClick={() => handleOpenOriginalCards('dinner')}
-                className="hover:text-[#5E1159] transition-colors cursor-pointer whitespace-nowrap"
-              >
-                Aqd Dinner Card
-              </button>
-            )}
             {showHostControls && (
               <>
                 <button
@@ -333,7 +318,7 @@ export default function App() {
             {isGuestLink && (
               <button
                 type="button"
-                onClick={() => handleOpenOriginalCards('full')}
+                onClick={() => handleOpenOriginalCards()}
                 className="hover:text-[#5E1159] transition-colors cursor-pointer whitespace-nowrap"
               >
                 Wedding &amp; Valima Card
@@ -343,10 +328,9 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Original Printed Cards Viewer */}
+      {/* Original Printed Card Viewer */}
       <OriginalCardsModal
         open={originalModalOpen}
-        initialTab={originalModalTab}
         onClose={() => setOriginalModalOpen(false)}
       />
     </div>

@@ -44,7 +44,14 @@ function loadGuests(): GuestRecord[] {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((g) => ({
+      ...g,
+      inviteScope:
+        g.inviteScope === 'valima' || g.inviteScope === 'nikah' || g.inviteScope === 'full'
+          ? g.inviteScope
+          : 'full',
+    }));
   } catch {
     return [];
   }

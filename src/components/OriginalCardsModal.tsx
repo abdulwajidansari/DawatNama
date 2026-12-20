@@ -4,19 +4,11 @@ import { WEDDING_DATA } from '../data/weddingData';
 
 interface OriginalCardsModalProps {
   open: boolean;
-  initialTab?: 'full' | 'dinner';
   onClose: () => void;
 }
 
-export function OriginalCardsModal({ open, initialTab = 'full', onClose }: OriginalCardsModalProps) {
-  const [activeTab, setActiveTab] = useState<'full' | 'dinner'>(initialTab);
-  const [imageError, setImageError] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    if (open) {
-      setActiveTab(initialTab);
-    }
-  }, [open, initialTab]);
+export function OriginalCardsModal({ open, onClose }: OriginalCardsModalProps) {
+  const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -29,15 +21,14 @@ export function OriginalCardsModal({ open, initialTab = 'full', onClose }: Origi
 
   if (!open) return null;
 
-  const current =
-    activeTab === 'full' ? WEDDING_DATA.originalCards.fullCard : WEDDING_DATA.originalCards.aqdDinnerCard;
+  const current = WEDDING_DATA.originalCards.fullCard;
 
   return (
     <div
       className="fixed inset-0 z-50 bg-[#1A1816]/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="Original Printed Invitation Cards"
+      aria-label="Original Printed Invitation Card"
       onClick={onClose}
     >
       <div
@@ -45,35 +36,14 @@ export function OriginalCardsModal({ open, initialTab = 'full', onClose }: Origi
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-[#C9A65C]/30 bg-[#F4EFE6]">
-          <div className="flex items-center gap-1 p-1 bg-[#EAE2D3] rounded-md">
-            <button
-              type="button"
-              onClick={() => setActiveTab('full')}
-              className={`px-3 py-1.5 text-xs sm:text-sm font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeTab === 'full'
-                  ? 'bg-[#FBF8F3] text-[#5E1159] shadow-xs'
-                  : 'text-[#5C524A] hover:text-[#1F1B18]'
-              }`}
-            >
-              Wedding &amp; Valima Card
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('dinner')}
-              className={`px-3 py-1.5 text-xs sm:text-sm font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeTab === 'dinner'
-                  ? 'bg-[#FBF8F3] text-[#5E1159] shadow-xs'
-                  : 'text-[#5C524A] hover:text-[#1F1B18]'
-              }`}
-            >
-              Aqd Dinner Card
-            </button>
-          </div>
+          <p className="font-display text-lg font-semibold text-[#5E1159] truncate">
+            {current.titleEn}
+          </p>
 
           <div className="flex items-center gap-2 shrink-0">
             <a
               href={current.src}
-              download={activeTab === 'full' ? 'ahmed-raza-valima-card.jpeg' : 'ahmed-raza-aqd-dinner-card.jpeg'}
+              download="ahmed-raza-valima-card.jpeg"
               className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 text-xs font-medium text-[#1F1B18] border border-[#C9A65C]/50 hover:bg-[#EAE2D3] transition-colors whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
@@ -91,12 +61,12 @@ export function OriginalCardsModal({ open, initialTab = 'full', onClose }: Origi
         </div>
 
         <div className="flex-1 overflow-auto p-4 sm:p-6 flex items-center justify-center bg-[#2A2521]">
-          {!imageError[activeTab] ? (
+          {!imageError ? (
             <img
               src={current.src}
               alt={current.titleEn}
               referrerPolicy="no-referrer"
-              onError={() => setImageError((prev) => ({ ...prev, [activeTab]: true }))}
+              onError={() => setImageError(true)}
               className="max-h-[70vh] w-auto object-contain shadow-2xl border border-[#C9A65C]/30 bg-white"
             />
           ) : (
