@@ -108,7 +108,7 @@ export function InvitationCard({
 
   const urduHeading =
     inviteScope === 'full'
-      ? 'مکمل دعوت نامہ — عقد و ولیمہ'
+      ? 'دعوت نامہ — عقد و ولیمہ'
       : inviteScope === 'valima'
       ? 'دعوتِ ولیمہ مسنونہ'
       : 'دعوتِ محفلِ عقد و ولیمہ';
