@@ -12,7 +12,9 @@ import {
   UserPlus,
 } from 'lucide-react';
 import {
+  AudienceType,
   CardMode,
+  GENERAL_SALUTATIONS,
   GuestRecord,
   HONORIFICS,
   INVITE_SCOPES,
@@ -28,6 +30,8 @@ const STORAGE_KEY = 'dawat_nama_guest_list_v1';
 
 interface WhatsAppStudioProps {
   onPreviewGuest: (params: {
+    audienceType: AudienceType;
+    generalSalutationId: string;
     name: string;
     honorificId: string;
     customHonorific: string;
@@ -48,9 +52,11 @@ function loadGuests(): GuestRecord[] {
     return parsed.map((g) => ({
       ...g,
       inviteScope:
-        g.inviteScope === 'valima' || g.inviteScope === 'nikah' || g.inviteScope === 'full'
+        g.inviteScope === 'full' || g.inviteScope === 'valima' || g.inviteScope === 'nikah_valima'
           ? g.inviteScope
-          : 'full',
+          : g.inviteScope === 'aqd_dinner'
+          ? 'full'
+          : 'nikah_valima',
     }));
   } catch {
     return [];
@@ -58,11 +64,14 @@ function loadGuests(): GuestRecord[] {
 }
 
 export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
+  const [audienceType, setAudienceType] = useState<AudienceType>('named');
+  const [generalSalutationId, setGeneralSalutationId] = useState('guests');
   const [name, setName] = useState('');
   const [honorificId, setHonorificId] = useState('janab');
   const [customHonorific, setCustomHonorific] = useState('');
   const [withFamily, setWithFamily] = useState(true);
-  const [inviteScope, setInviteScope] = useState<InviteScope>('full');
+  // Default: Nikah (1 Jan Asar) & Valima Dinner (2 Jan Magrib)
+  const [inviteScope, setInviteScope] = useState<InviteScope>('nikah_valima');
   const [lang, setLang] = useState<LanguageView>('both');
   const [mode, setMode] = useState<CardMode>('invite');
   const [phone, setPhone] = useState('');
@@ -95,13 +104,23 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
   }, [baseUrl]);
 
   const salutation = useMemo(
-    () => formatGuestSalutation(name, honorificId, customHonorific, withFamily),
-    [name, honorificId, customHonorific, withFamily]
+    () =>
+      formatGuestSalutation(
+        name,
+        honorificId,
+        customHonorific,
+        withFamily,
+        audienceType,
+        generalSalutationId
+      ),
+    [name, honorificId, customHonorific, withFamily, audienceType, generalSalutationId]
   );
 
   const inviteUrl = useMemo(
     () =>
       buildPersonalizedUrl(effectiveBaseUrl, {
+        audienceType,
+        generalSalutationId,
         name,
         honorificId,
         customHonorific,
@@ -111,12 +130,26 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
         mode,
         note,
       }),
-    [effectiveBaseUrl, name, honorificId, customHonorific, withFamily, inviteScope, lang, mode, note]
+    [
+      effectiveBaseUrl,
+      audienceType,
+      generalSalutationId,
+      name,
+      honorificId,
+      customHonorific,
+      withFamily,
+      inviteScope,
+      lang,
+      mode,
+      note,
+    ]
   );
 
   const whatsAppMessage = useMemo(
     () =>
       formatWhatsAppMessage({
+        audienceType,
+        generalSalutationId,
         name,
         honorificId,
         customHonorific,
@@ -127,12 +160,24 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
         note,
         inviteUrl,
       }),
-    [name, honorificId, customHonorific, withFamily, inviteScope, lang, mode, note, inviteUrl]
+    [
+      audienceType,
+      generalSalutationId,
+      name,
+      honorificId,
+      customHonorific,
+      withFamily,
+      inviteScope,
+      lang,
+      mode,
+      note,
+      inviteUrl,
+    ]
   );
 
   const whatsAppHref = useMemo(
-    () => buildWhatsAppLink(phone, whatsAppMessage),
-    [phone, whatsAppMessage]
+    () => buildWhatsAppLink(audienceType === 'general' ? '' : phone, whatsAppMessage),
+    [audienceType, phone, whatsAppMessage]
   );
 
   async function copyText(text: string, key: string) {
@@ -154,7 +199,7 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
 
   function handleSaveGuest(markSent = false) {
     const cleanName = name.trim();
-    if (!cleanName) return;
+    if (!cleanName || audienceType === 'general') return;
 
     const record: GuestRecord = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -217,6 +262,7 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
   }
 
   function loadGuestIntoForm(g: GuestRecord) {
+    setAudienceType('named');
     setName(g.name);
     setHonorificId(g.honorificId);
     setCustomHonorific(g.customHonorific);
@@ -231,9 +277,22 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
 
   function exportGuestsCsv() {
     if (guests.length === 0) return;
-    const header = ['Name', 'Honorific', 'With Family', 'Card Type', 'Mode', 'Language', 'Phone', 'Status', 'Link'];
+    const header = [
+      'Name',
+      'Honorific',
+      'With Family',
+      'Card Type',
+      'Mode',
+      'Language',
+      'Phone',
+      'Status',
+      'Link',
+    ];
     const rows = guests.map((g) => {
-      const link = buildPersonalizedUrl(effectiveBaseUrl, g);
+      const link = buildPersonalizedUrl(effectiveBaseUrl, {
+        ...g,
+        audienceType: 'named',
+      });
       return [
         g.name,
         g.honorificId === 'custom' ? g.customHonorific : g.honorificId,
@@ -276,20 +335,23 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
   const sentCount = guests.filter((g) => g.sentAt).length;
   const pendingCount = guests.length - sentCount;
 
+  const currentScopeMeta = INVITE_SCOPES.find((s) => s.id === inviteScope) || INVITE_SCOPES[0];
+
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10 animate-fade-up">
       {/* Studio Heading */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#C9A65C]/35 pb-6">
         <div className="space-y-1.5">
           <p className="text-xs tracking-[0.16em] text-[#A67C2E]">
-            Personalized Sharing · WhatsApp Sender
+            Master WhatsApp Sender · Personal &amp; General
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#5E1159] text-balance">
-            Create &amp; Send Personal Invitations
+            Send Wedding Invitations
           </h1>
           <p className="text-sm text-[#5C524A] max-w-2xl">
-            Address each guest by name, choose which event card to send, or switch to{' '}
-            <span className="font-medium text-[#1F1B18]">Izhar-e-Tashakkur</span> after the wedding.
+            Send a named invitation to special guests or switch to{' '}
+            <span className="font-medium text-[#1F1B18]">General (Aam)</span> to forward one clean
+            message to groups and relatives.
           </p>
         </div>
 
@@ -328,69 +390,142 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Form Column */}
         <div className="lg:col-span-6 bg-[#FFFFFF] border border-[#C9A65C]/35 p-6 sm:p-8 space-y-6">
-          <div className="space-y-4">
-            {/* Guest Name */}
-            <div className="space-y-1.5">
-              <label htmlFor="guest-name" className="block text-sm font-medium text-[#1F1B18]">
-                Guest Name (English or Urdu)
-              </label>
-              <input
-                id="guest-name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., Imran Khan or عمران خان"
-                className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-[#FBF8F3] border border-[#C9A65C]/45 text-[#1F1B18] placeholder:text-[#8C8074] focus:outline-none focus:border-[#5E1159]"
-              />
+          {/* Audience Type Switch: Named vs General (Aam Takhatub) */}
+          <div className="space-y-2">
+            <span className="block text-sm font-medium text-[#1F1B18]">Addressing Mode</span>
+            <div className="grid grid-cols-2 gap-1 p-1 bg-[#EFE8DA] border border-[#C9A65C]/30 rounded-md">
+              <button
+                type="button"
+                onClick={() => setAudienceType('named')}
+                className={`min-h-[42px] px-3 py-2 text-xs sm:text-sm font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
+                  audienceType === 'named'
+                    ? 'bg-[#FBF8F3] text-[#5E1159] shadow-xs'
+                    : 'text-[#5C524A] hover:text-[#1F1B18]'
+                }`}
+              >
+                Named Guest (خاص نام)
+              </button>
+              <button
+                type="button"
+                onClick={() => setAudienceType('general')}
+                className={`min-h-[42px] px-3 py-2 text-xs sm:text-sm font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
+                  audienceType === 'general'
+                    ? 'bg-[#FBF8F3] text-[#5E1159] shadow-xs'
+                    : 'text-[#5C524A] hover:text-[#1F1B18]'
+                }`}
+              >
+                General / Aam (عام)
+              </button>
             </div>
+          </div>
 
-            {/* Honorific & With Family */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label htmlFor="honorific" className="block text-sm font-medium text-[#1F1B18]">
-                  Honorific / Title
-                </label>
-                <select
-                  id="honorific"
-                  value={honorificId}
-                  onChange={(e) => setHonorificId(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2.5 text-sm bg-[#FBF8F3] border border-[#C9A65C]/45 text-[#1F1B18] focus:outline-none focus:border-[#5E1159]"
-                >
-                  {HONORIFICS.map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.labelEn} — {h.labelUr}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <span className="block text-sm font-medium text-[#1F1B18]">Family Option</span>
-                <label className="flex items-center gap-3 min-h-[44px] px-3.5 bg-[#FBF8F3] border border-[#C9A65C]/45 cursor-pointer select-none">
+          <div className="space-y-5">
+            {audienceType === 'named' ? (
+              <>
+                {/* Guest Name */}
+                <div className="space-y-1.5">
+                  <label htmlFor="guest-name" className="block text-sm font-medium text-[#1F1B18]">
+                    Guest Name (English or Urdu)
+                  </label>
                   <input
-                    type="checkbox"
-                    checked={withFamily}
-                    onChange={(e) => setWithFamily(e.target.checked)}
-                    className="w-4 h-4 accent-[#5E1159]"
+                    id="guest-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g., Imran Khan or عمران خان"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-[#FBF8F3] border border-[#C9A65C]/45 text-[#1F1B18] placeholder:text-[#8C8074] focus:outline-none focus:border-[#5E1159]"
                   />
-                  <span className="text-sm text-[#1F1B18]">With Family / مع اہل و عیال</span>
-                </label>
-              </div>
-            </div>
+                </div>
 
-            {honorificId === 'custom' && (
-              <div className="space-y-1.5">
-                <label htmlFor="custom-honorific" className="block text-sm font-medium text-[#1F1B18]">
-                  Custom Title
-                </label>
-                <input
-                  id="custom-honorific"
-                  type="text"
-                  value={customHonorific}
-                  onChange={(e) => setCustomHonorific(e.target.value)}
-                  placeholder="e.g., Hazrat Allama, Chacha, Uncle"
-                  className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-[#FBF8F3] border border-[#C9A65C]/45 text-[#1F1B18] focus:outline-none focus:border-[#5E1159]"
-                />
+                {/* Honorific & With Family */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="honorific" className="block text-sm font-medium text-[#1F1B18]">
+                      Honorific / Title
+                    </label>
+                    <select
+                      id="honorific"
+                      value={honorificId}
+                      onChange={(e) => setHonorificId(e.target.value)}
+                      className="w-full min-h-[44px] px-3 py-2.5 text-sm bg-[#FBF8F3] border border-[#C9A65C]/45 text-[#1F1B18] focus:outline-none focus:border-[#5E1159]"
+                    >
+                      {HONORIFICS.map((h) => (
+                        <option key={h.id} value={h.id}>
+                          {h.labelEn} — {h.labelUr}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <span className="block text-sm font-medium text-[#1F1B18]">Family Option</span>
+                    <label className="flex items-center gap-3 min-h-[44px] px-3.5 bg-[#FBF8F3] border border-[#C9A65C]/45 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={withFamily}
+                        onChange={(e) => setWithFamily(e.target.checked)}
+                        className="w-4 h-4 accent-[#5E1159]"
+                      />
+                      <span className="text-sm text-[#1F1B18]">With Family / مع اہل و عیال</span>
+                    </label>
+                  </div>
+                </div>
+
+                {honorificId === 'custom' && (
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="custom-honorific"
+                      className="block text-sm font-medium text-[#1F1B18]"
+                    >
+                      Custom Title
+                    </label>
+                    <input
+                      id="custom-honorific"
+                      type="text"
+                      value={customHonorific}
+                      onChange={(e) => setCustomHonorific(e.target.value)}
+                      placeholder="e.g., Hazrat Allama, Chacha, Uncle"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-[#FBF8F3] border border-[#C9A65C]/45 text-[#1F1B18] focus:outline-none focus:border-[#5E1159]"
+                    />
+                  </div>
+                )}
+              </>
+            ) : (
+              /* General (Aam Takhatub) controls for easy forwarding */
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="general-salutation"
+                    className="block text-sm font-medium text-[#1F1B18]"
+                  >
+                    General Greeting (Aam Takhatub)
+                  </label>
+                  <select
+                    id="general-salutation"
+                    value={generalSalutationId}
+                    onChange={(e) => setGeneralSalutationId(e.target.value)}
+                    className="w-full min-h-[44px] px-3 py-2.5 text-sm bg-[#FBF8F3] border border-[#C9A65C]/45 text-[#1F1B18] focus:outline-none focus:border-[#5E1159]"
+                  >
+                    {GENERAL_SALUTATIONS.map((gs) => (
+                      <option key={gs.id} value={gs.id}>
+                        {gs.labelEn} — {gs.labelUr}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="block text-sm font-medium text-[#1F1B18]">Family Option</span>
+                  <label className="flex items-center gap-3 min-h-[44px] px-3.5 bg-[#FBF8F3] border border-[#C9A65C]/45 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={withFamily}
+                      onChange={(e) => setWithFamily(e.target.checked)}
+                      className="w-4 h-4 accent-[#5E1159]"
+                    />
+                    <span className="text-sm text-[#1F1B18]">With Family / مع اہل و عیال</span>
+                  </label>
+                </div>
               </div>
             )}
 
@@ -412,14 +547,17 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
                     </option>
                   ))}
                 </select>
-                <p className="text-xs text-[#5C524A] font-urdu-tight text-right" dir="rtl">
-                  {INVITE_SCOPES.find((s) => s.id === inviteScope)?.labelUr}
+                <p
+                  className="block w-full pt-1.5 pb-1 text-xs text-[#5C524A] font-urdu-tight text-right leading-[2.2]"
+                  dir="rtl"
+                >
+                  {currentScopeMeta.labelUr}
                 </p>
               </div>
             )}
 
-            {/* Message Language & Phone */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Message Language & Optional Phone */}
+            <div className={`grid grid-cols-1 gap-4 ${audienceType === 'named' ? 'sm:grid-cols-2' : ''}`}>
               <div className="space-y-1.5">
                 <span className="block text-sm font-medium text-[#1F1B18]">Language</span>
                 <div className="grid grid-cols-3 gap-1 p-1 bg-[#EFE8DA] rounded-md border border-[#C9A65C]/30 min-h-[44px]">
@@ -446,25 +584,27 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label htmlFor="guest-phone" className="block text-sm font-medium text-[#1F1B18]">
-                  WhatsApp Number <span className="font-normal text-[#8C8074]">(optional)</span>
-                </label>
-                <input
-                  id="guest-phone"
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="10-digit mobile (+91 auto)"
-                  className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-[#FBF8F3] border border-[#C9A65C]/45 text-[#1F1B18] placeholder:text-[#8C8074] tabular-nums focus:outline-none focus:border-[#5E1159]"
-                />
-              </div>
+              {audienceType === 'named' && (
+                <div className="space-y-1.5">
+                  <label htmlFor="guest-phone" className="block text-sm font-medium text-[#1F1B18]">
+                    WhatsApp Number <span className="font-normal text-[#8C8074]">(optional)</span>
+                  </label>
+                  <input
+                    id="guest-phone"
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="10-digit mobile (+91 auto)"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-[#FBF8F3] border border-[#C9A65C]/45 text-[#1F1B18] placeholder:text-[#8C8074] tabular-nums focus:outline-none focus:border-[#5E1159]"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Optional Personal Note */}
             <div className="space-y-1.5">
               <label htmlFor="personal-note" className="block text-sm font-medium text-[#1F1B18]">
-                Short Personal Note <span className="font-normal text-[#8C8074]">(optional)</span>
+                Short Note <span className="font-normal text-[#8C8074]">(optional)</span>
               </label>
               <textarea
                 id="personal-note"
@@ -476,10 +616,10 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
               />
             </div>
 
-            {/* Optional Domain Base URL */}
+            {/* Base URL */}
             <div className="pt-3 border-t border-[#E5D4AD]/60 space-y-1.5">
               <label htmlFor="base-url" className="block text-xs font-medium text-[#5C524A]">
-                Invitation Website URL (used in generated links)
+                Invitation Website URL (Vercel link used in messages)
               </label>
               <input
                 id="base-url"
@@ -497,6 +637,8 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
               type="button"
               onClick={() =>
                 onPreviewGuest({
+                  audienceType,
+                  generalSalutationId,
                   name,
                   honorificId,
                   customHonorific,
@@ -513,15 +655,17 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
               <span>Preview as Guest</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => handleSaveGuest(false)}
-              disabled={!name.trim()}
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 text-sm font-medium border border-[#5E1159]/35 text-[#5E1159] hover:bg-[#5E1159]/5 disabled:opacity-45 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
-            >
-              {savedNotice ? <Check className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
-              <span>{savedNotice ? 'Saved to List' : 'Save to Guest List'}</span>
-            </button>
+            {audienceType === 'named' && (
+              <button
+                type="button"
+                onClick={() => handleSaveGuest(false)}
+                disabled={!name.trim()}
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 text-sm font-medium border border-[#5E1159]/35 text-[#5E1159] hover:bg-[#5E1159]/5 disabled:opacity-45 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
+              >
+                {savedNotice ? <Check className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
+                <span>{savedNotice ? 'Saved to List' : 'Save to Guest List'}</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -547,20 +691,28 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
             </p>
           </div>
 
-          {/* WhatsApp Message Preview */}
+          {/* WhatsApp Message Preview — per-line dir="auto" for clean Urdu & English rendering */}
           <div className="bg-[#FFFFFF] border border-[#C9A65C]/35 overflow-hidden">
             <div className="flex items-center justify-between gap-3 px-5 py-3.5 bg-[#F4EFE6] border-b border-[#C9A65C]/30">
-              <span className="text-sm font-medium text-[#1F1B18]">WhatsApp Message Preview</span>
+              <span className="text-sm font-medium text-[#1F1B18]">
+                {audienceType === 'general' ? 'General WhatsApp Message' : 'WhatsApp Message Preview'}
+              </span>
               <span className="text-xs text-[#5C524A]">
-                {mode === 'thanks'
-                  ? 'Izhar-e-Tashakkur'
-                  : INVITE_SCOPES.find((s) => s.id === inviteScope)?.shortEn}
+                {mode === 'thanks' ? 'Izhar-e-Tashakkur' : currentScopeMeta.shortEn}
               </span>
             </div>
 
-            <pre className="px-5 py-4 text-xs sm:text-[13px] font-body whitespace-pre-wrap break-words text-[#2D2622] leading-relaxed max-h-[300px] overflow-y-auto bg-[#FBF8F3]/60">
-              {whatsAppMessage}
-            </pre>
+            <div className="px-5 py-4 text-xs sm:text-[13px] font-body text-[#2D2622] leading-relaxed max-h-[320px] overflow-y-auto bg-[#FBF8F3]/60 space-y-0.5">
+              {whatsAppMessage.split('\n').map((line, i) => (
+                <p
+                  key={i}
+                  dir="auto"
+                  className={line.trim() === '' ? 'h-2.5' : 'break-words'}
+                >
+                  {line}
+                </p>
+              ))}
+            </div>
 
             <div className="p-4 sm:p-5 border-t border-[#C9A65C]/30 bg-[#F4EFE6]/60 flex flex-col sm:flex-row gap-3">
               <a
@@ -568,12 +720,14 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => {
-                  if (name.trim()) handleSaveGuest(true);
+                  if (audienceType === 'named' && name.trim()) handleSaveGuest(true);
                 }}
                 className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 bg-[#1B6B46] hover:bg-[#155537] text-white text-sm font-medium transition-colors whitespace-nowrap"
               >
                 <Send className="w-4 h-4 shrink-0" />
-                <span>Send via WhatsApp</span>
+                <span>
+                  {audienceType === 'general' ? 'Forward on WhatsApp' : 'Send via WhatsApp'}
+                </span>
               </a>
 
               <button
@@ -611,7 +765,7 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
         <div className="p-5 sm:p-6 border-b border-[#C9A65C]/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <h2 className="font-display text-2xl font-semibold text-[#5E1159]">
-              Saved Guest List
+              Saved Named Guest List
             </h2>
             <p className="text-xs text-[#5C524A] tabular-nums">
               {guests.length} total · {sentCount} sent · {pendingCount} pending (saved on this device)
@@ -715,11 +869,11 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
         {filteredGuests.length === 0 ? (
           <div className="px-6 py-12 text-center space-y-2">
             <p className="font-display text-xl text-[#4A191B]">
-              {guests.length === 0 ? 'No guests saved yet' : 'No matching guests found'}
+              {guests.length === 0 ? 'No named guests saved yet' : 'No matching guests found'}
             </p>
             <p className="text-sm text-[#5C524A] max-w-md mx-auto">
               {guests.length === 0
-                ? 'Type a guest’s name above and click “Send via WhatsApp” or “Save to Guest List” to keep track of every invitation.'
+                ? 'Choose Named Guest above to save individual invitations, or switch to General / Aam to forward one message to multiple people at once.'
                 : 'Try adjusting your search query or status filter.'}
             </p>
           </div>
@@ -730,10 +884,15 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
                 g.name,
                 g.honorificId,
                 g.customHonorific,
-                g.withFamily
+                g.withFamily,
+                'named'
               );
-              const gUrl = buildPersonalizedUrl(effectiveBaseUrl, g);
+              const gUrl = buildPersonalizedUrl(effectiveBaseUrl, {
+                ...g,
+                audienceType: 'named',
+              });
               const gMsg = formatWhatsAppMessage({
+                audienceType: 'named',
                 name: g.name,
                 honorificId: g.honorificId,
                 customHonorific: g.customHonorific,
@@ -748,7 +907,8 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
               const scopeLabel =
                 g.mode === 'thanks'
                   ? 'Izhar-e-Tashakkur'
-                  : INVITE_SCOPES.find((s) => s.id === g.inviteScope)?.shortEn || 'Full';
+                  : INVITE_SCOPES.find((s) => s.id === g.inviteScope)?.shortEn ||
+                    'Nikah & Valima Dinner';
 
               return (
                 <div
@@ -810,6 +970,8 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
                       type="button"
                       onClick={() =>
                         onPreviewGuest({
+                          audienceType: 'named',
+                          generalSalutationId: 'guests',
                           name: g.name,
                           honorificId: g.honorificId,
                           customHonorific: g.customHonorific,

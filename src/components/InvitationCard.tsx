@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CalendarPlus, MapPin, Printer, Image as ImageIcon, Share2, MailOpen } from 'lucide-react';
 import {
+  AudienceType,
   CardMode,
   InviteScope,
   LanguageView,
@@ -9,9 +10,12 @@ import {
   formatGuestSalutation,
   getGoogleMapsUrl,
 } from '../data/weddingData';
-import { CornerFlourish, OrnamentalDivider } from './Ornament';
+import { AmbientMotes } from './AmbientMotion';
+import { CornerFlourish, CoupleCrest, OrnamentalDivider } from './Ornament';
 
 interface InvitationCardProps {
+  audienceType: AudienceType;
+  generalSalutationId: string;
   guestName: string;
   honorificId: string;
   customHonorific: string;
@@ -50,6 +54,8 @@ function calculateTimeLeft(targetIso: string): TimeLeft {
 }
 
 export function InvitationCard({
+  audienceType,
+  generalSalutationId,
   guestName,
   honorificId,
   customHonorific,
@@ -64,14 +70,22 @@ export function InvitationCard({
   onReplayEnvelope,
   onOpenStudio,
 }: InvitationCardProps) {
-  const salutation = formatGuestSalutation(guestName, honorificId, customHonorific, withFamily);
-  const showNikah = inviteScope === 'full' || inviteScope === 'nikah';
-  const showValima = inviteScope === 'full' || inviteScope === 'valima';
+  const salutation = formatGuestSalutation(
+    guestName,
+    honorificId,
+    customHonorific,
+    withFamily,
+    audienceType,
+    generalSalutationId
+  );
+  const showNikah = inviteScope === 'nikah_valima' || inviteScope === 'full';
+  const showAqdDinner = inviteScope === 'full';
+  const showValima = true;
 
   const countdownTarget =
     inviteScope === 'valima' ? WEDDING_DATA.events.valima.startIso : WEDDING_DATA.events.nikah.startIso;
   const countdownLabelEn =
-    inviteScope === 'valima' ? 'Countdown to Valima Reception' : 'Countdown to Wedding Ceremony';
+    inviteScope === 'valima' ? 'Countdown to Valima Dinner' : 'Countdown to Wedding Ceremony';
   const countdownLabelUr =
     inviteScope === 'valima' ? 'دعوتِ ولیمہ میں باقی وقت' : 'محفلِ عقد میں باقی وقت';
 
@@ -86,28 +100,32 @@ export function InvitationCard({
   }, [countdownTarget]);
 
   const englishHeading =
-    inviteScope === 'valima'
-      ? 'Valima Invitation'
-      : inviteScope === 'nikah'
-      ? 'Wedding Ceremony Invitation'
+    inviteScope === 'full'
+      ? 'Nikah, Nikah Dinner & Valima'
+      : inviteScope === 'valima'
+      ? 'Valima Reception Invitation'
       : 'Wedding & Valima Invitation';
 
   const urduHeading =
-    inviteScope === 'valima'
+    inviteScope === 'full'
+      ? 'مکمل دعوت نامہ — عقد و ولیمہ'
+      : inviteScope === 'valima'
       ? 'دعوتِ ولیمہ مسنونہ'
-      : inviteScope === 'nikah'
-      ? 'دعوتِ محفلِ عقد'
-      : 'دعوتِ ولیمہ مسنونہ';
+      : 'دعوتِ محفلِ عقد و ولیمہ';
 
   const activeEvents = [
     showNikah ? { key: 'nikah' as const, data: WEDDING_DATA.events.nikah } : null,
+    showAqdDinner ? { key: 'aqdDinner' as const, data: WEDDING_DATA.events.aqdDinner } : null,
     showValima ? { key: 'valima' as const, data: WEDDING_DATA.events.valima } : null,
-  ].filter(Boolean) as { key: 'nikah' | 'valima'; data: typeof WEDDING_DATA.events.nikah }[];
+  ].filter(Boolean) as {
+    key: 'nikah' | 'aqdDinner' | 'valima';
+    data: typeof WEDDING_DATA.events.nikah;
+  }[];
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
       {/* Subtle utility bar above the card */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 animate-fade-up">
         <div className="flex items-center gap-1 p-1 bg-[#EFE8DA] rounded-md border border-[#C9A65C]/25">
           {(
             [
@@ -136,7 +154,7 @@ export function InvitationCard({
             <button
               type="button"
               onClick={onReplayEnvelope}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs sm:text-sm font-medium text-[#1F1B18] bg-[#FBF8F3] border border-[#C9A65C]/40 hover:bg-[#F4EFE6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs sm:text-sm font-medium text-[#1F1B18] bg-[#FBF8F3] border border-[#C9A65C]/40 hover:bg-[#F4EFE6] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <MailOpen className="w-4 h-4 text-[#A67C2E]" />
               <span>View Cover</span>
@@ -145,7 +163,7 @@ export function InvitationCard({
           <button
             type="button"
             onClick={() => onOpenOriginalCards()}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs sm:text-sm font-medium text-[#1F1B18] bg-[#FBF8F3] border border-[#C9A65C]/40 hover:bg-[#F4EFE6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs sm:text-sm font-medium text-[#1F1B18] bg-[#FBF8F3] border border-[#C9A65C]/40 hover:bg-[#F4EFE6] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ImageIcon className="w-4 h-4 text-[#A67C2E]" />
             <span>Printed Card</span>
@@ -153,7 +171,7 @@ export function InvitationCard({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs sm:text-sm font-medium text-[#1F1B18] bg-[#FBF8F3] border border-[#C9A65C]/40 hover:bg-[#F4EFE6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs sm:text-sm font-medium text-[#1F1B18] bg-[#FBF8F3] border border-[#C9A65C]/40 hover:bg-[#F4EFE6] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Printer className="w-4 h-4 text-[#A67C2E]" />
             <span>Print</span>
@@ -162,30 +180,37 @@ export function InvitationCard({
       </div>
 
       {/* Main Ceremonial Card Shell */}
-      <article className="print-card-shell relative damask-bg border border-[#C9A65C]/55 card-shadow overflow-hidden animate-fade-up">
-        {/* Top Charcoal & Gold Arch Ribbon honoring the printed card */}
-        <div className="charcoal-stripe-bg border-b border-[#C9A65C]/60 px-6 py-7 sm:py-9 text-center">
-          {lang !== 'en' && (
-            <div dir="rtl" className="space-y-1">
-              <p className="font-arabic text-2xl sm:text-3xl text-[#E5D4AD]">
-                {WEDDING_DATA.bismillahArabic}
+      <article className="print-card-shell relative damask-bg border border-[#C9A65C]/55 card-shadow overflow-hidden animate-fade-up animate-delay-1">
+        {/* Top Charcoal & Gold Arch Ribbon with soft ambient motes */}
+        <div className="relative charcoal-stripe-bg border-b border-[#C9A65C]/60 px-6 py-8 sm:py-10 text-center overflow-hidden">
+          <AmbientMotes tone="gold-dark" className="opacity-70" />
+
+          <div className="relative z-10 space-y-3">
+            {lang !== 'en' && (
+              <div dir="rtl" className="space-y-1">
+                <p className="font-arabic text-2xl sm:text-3xl text-[#E5D4AD] animate-gold-glow">
+                  {WEDDING_DATA.bismillahArabic}
+                </p>
+                <p className="font-arabic text-sm sm:text-base text-[#C9A65C]/90">
+                  {WEDDING_DATA.duroodArabic}
+                </p>
+              </div>
+            )}
+            {lang === 'both' && <div className="w-20 h-px bg-[#C9A65C]/45 mx-auto" />}
+            {lang !== 'ur' && (
+              <p className="font-display italic text-base sm:text-lg text-[#E5D4AD]/95 tracking-wide">
+                {WEDDING_DATA.bismillahEn}
               </p>
-              <p className="font-arabic text-sm sm:text-base text-[#C9A65C]/90">
-                {WEDDING_DATA.duroodArabic}
-              </p>
+            )}
+            <div className="pt-1">
+              <CoupleCrest size="sm" />
             </div>
-          )}
-          {lang === 'both' && <div className="w-20 h-px bg-[#C9A65C]/40 mx-auto my-3" />}
-          {lang !== 'ur' && (
-            <p className="font-display italic text-base sm:text-lg text-[#E5D4AD]/95 tracking-wide">
-              {WEDDING_DATA.bismillahEn}
-            </p>
-          )}
+          </div>
         </div>
 
-        {/* Personalized Guest Greeting Strip */}
+        {/* Personalized Guest Greeting Strip with subtle shimmer */}
         {(isPersonalized || guestName.trim()) && (
-          <div className="bg-[#5E1159] text-[#FBF8F3] px-6 py-5 text-center border-b border-[#C9A65C]/50">
+          <div className="gold-shimmer bg-[#5E1159] text-[#FBF8F3] px-6 py-5 text-center border-b border-[#C9A65C]/55">
             <div className="max-w-3xl mx-auto space-y-1">
               {lang !== 'en' && (
                 <p className="font-urdu text-lg sm:text-2xl text-[#FBF8F3]" dir="rtl">
@@ -195,7 +220,7 @@ export function InvitationCard({
               )}
               {lang !== 'ur' && (
                 <p className="font-display text-lg sm:text-2xl tracking-wide text-[#FBF8F3]">
-                  <span className="text-[#E5D4AD] text-xs sm:text-sm uppercase tracking-[0.14em] mr-2">
+                  <span className="text-[#E5D4AD] text-xs sm:text-sm tracking-[0.14em] mr-2">
                     {mode === 'thanks' ? 'With Gratitude To' : 'Cordially Inviting'}
                   </span>
                   {salutation.en}
@@ -212,12 +237,12 @@ export function InvitationCard({
 
         {/* Inner Double-Frame Container */}
         <div className="relative p-4 sm:p-7 md:p-10">
-          <CornerFlourish className="w-10 h-10 sm:w-14 sm:h-14 absolute top-3 left-3 opacity-75" />
-          <CornerFlourish className="w-10 h-10 sm:w-14 sm:h-14 absolute top-3 right-3 rotate-90 opacity-75" />
-          <CornerFlourish className="w-10 h-10 sm:w-14 sm:h-14 absolute bottom-3 right-3 rotate-180 opacity-75" />
-          <CornerFlourish className="w-10 h-10 sm:w-14 sm:h-14 absolute bottom-3 left-3 -rotate-90 opacity-75" />
+          <CornerFlourish className="w-10 h-10 sm:w-14 sm:h-14 absolute top-3 left-3 opacity-80" />
+          <CornerFlourish className="w-10 h-10 sm:w-14 sm:h-14 absolute top-3 right-3 rotate-90 opacity-80" />
+          <CornerFlourish className="w-10 h-10 sm:w-14 sm:h-14 absolute bottom-3 right-3 rotate-180 opacity-80" />
+          <CornerFlourish className="w-10 h-10 sm:w-14 sm:h-14 absolute bottom-3 left-3 -rotate-90 opacity-80" />
 
-          <div className="border border-[#C9A65C]/40 bg-[#FBF8F3]/85 px-5 py-8 sm:px-10 sm:py-12">
+          <div className="border border-[#C9A65C]/45 bg-[#FBF8F3]/88 px-5 py-8 sm:px-10 sm:py-12">
             {mode === 'thanks' ? (
               /* IZHAR-E-TASHAKKUR (GRATITUDE) MODE */
               <div
@@ -226,7 +251,7 @@ export function InvitationCard({
                 }`}
               >
                 {lang !== 'ur' && (
-                  <section className="text-center space-y-6">
+                  <section className="text-center space-y-6 animate-fade-up animate-delay-2">
                     <div className="space-y-2">
                       <p className="text-xs tracking-[0.18em] text-[#A67C2E]">
                         Izhar-e-Tashakkur
@@ -271,8 +296,10 @@ export function InvitationCard({
                 {lang !== 'en' && (
                   <section
                     dir="rtl"
-                    className={`text-center space-y-6 ${
-                      lang === 'both' ? 'lg:border-r lg:border-[#C9A65C]/35 lg:pr-12 pt-8 lg:pt-0 border-t lg:border-t-0 border-[#C9A65C]/35' : ''
+                    className={`text-center space-y-6 animate-fade-up animate-delay-3 ${
+                      lang === 'both'
+                        ? 'lg:border-r lg:border-[#C9A65C]/35 lg:pr-12 pt-8 lg:pt-0 border-t lg:border-t-0 border-[#C9A65C]/35'
+                        : ''
                     }`}
                   >
                     <div className="space-y-1">
@@ -292,7 +319,8 @@ export function InvitationCard({
 
                     <div className="py-2 space-y-1">
                       <p className="font-urdu text-2xl sm:text-3xl text-[#5E1159]">
-                        {WEDDING_DATA.groom.nameUr} <span className="text-[#A67C2E] mx-2">ہمراہ</span>{' '}
+                        {WEDDING_DATA.groom.nameUr}{' '}
+                        <span className="text-[#A67C2E] mx-2">ہمراہ</span>{' '}
                         {WEDDING_DATA.bride.nameUr}
                       </p>
                       <p className="font-urdu-tight text-sm text-[#5C524A]">
@@ -322,11 +350,11 @@ export function InvitationCard({
                   lang === 'both' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1 max-w-2xl mx-auto'
                 }`}
               >
-                {/* ENGLISH PANEL (LEFT — mirrors printed card) */}
+                {/* ENGLISH PANEL */}
                 {lang !== 'ur' && (
-                  <section className="flex flex-col justify-between text-center space-y-6">
+                  <section className="flex flex-col justify-between text-center space-y-6 animate-fade-up animate-delay-2">
                     <div className="space-y-4">
-                      <p className="text-xs tracking-[0.2em] text-[#A67C2E]">
+                      <p className="text-xs tracking-[0.22em] text-[#A67C2E]">
                         Dawat Nama
                       </p>
                       <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#5E1159] tracking-tight text-balance">
@@ -339,10 +367,10 @@ export function InvitationCard({
                         </p>
                         <p className="text-sm sm:text-base italic text-[#5C524A] max-w-md mx-auto leading-relaxed">
                           Request the pleasure of your company on the auspicious occasion of the{' '}
-                          {inviteScope === 'valima'
+                          {inviteScope === 'full'
+                            ? 'Wedding Ceremony, Nikah Dinner & Valima Reception'
+                            : inviteScope === 'valima'
                             ? 'Valima Reception'
-                            : inviteScope === 'nikah'
-                            ? 'Wedding Ceremony (Nikah)'
                             : 'Wedding Ceremony & Valima Reception'}{' '}
                           of their son
                         </p>
@@ -354,7 +382,7 @@ export function InvitationCard({
                     {/* Bride & Groom Block */}
                     <div className="space-y-3 py-1">
                       <div>
-                        <p className="font-display text-4xl sm:text-[44px] font-semibold text-[#5E1159] leading-tight">
+                        <p className="font-display text-4xl sm:text-[46px] font-semibold text-[#5E1159] leading-tight">
                           {WEDDING_DATA.groom.nameEn}
                         </p>
                         <p className="text-xs sm:text-sm text-[#5C524A]">
@@ -365,7 +393,7 @@ export function InvitationCard({
                       <p className="font-display italic text-xl text-[#A67C2E]">with</p>
 
                       <div>
-                        <p className="font-display text-4xl sm:text-[44px] font-semibold text-[#5E1159] leading-tight">
+                        <p className="font-display text-4xl sm:text-[46px] font-semibold text-[#5E1159] leading-tight">
                           {WEDDING_DATA.bride.nameEn}
                         </p>
                         <p className="text-xs sm:text-sm text-[#5C524A]">
@@ -379,10 +407,13 @@ export function InvitationCard({
 
                     <OrnamentalDivider />
 
-                    {/* Events List */}
-                    <div className="space-y-6">
+                    {/* Events Timeline List */}
+                    <div className="space-y-5">
                       {activeEvents.map(({ key, data }) => (
                         <div key={key} className="space-y-1">
+                          <p className="text-xs tracking-[0.14em] text-[#A67C2E]">
+                            {data.dayLabelEn}
+                          </p>
                           <h3 className="font-display text-2xl sm:text-[26px] font-semibold text-[#5E1159]">
                             {data.titleEn}
                           </h3>
@@ -407,11 +438,11 @@ export function InvitationCard({
                   </section>
                 )}
 
-                {/* URDU PANEL (RIGHT — mirrors printed card) */}
+                {/* URDU PANEL */}
                 {lang !== 'en' && (
                   <section
                     dir="rtl"
-                    className={`flex flex-col justify-between text-center space-y-5 ${
+                    className={`flex flex-col justify-between text-center space-y-5 animate-fade-up animate-delay-3 ${
                       lang === 'both'
                         ? 'lg:border-r lg:border-[#C9A65C]/35 lg:pr-12 pt-10 lg:pt-0 border-t lg:border-t-0 border-[#C9A65C]/35'
                         : ''
@@ -462,10 +493,10 @@ export function InvitationCard({
 
                       <p className="font-urdu text-sm sm:text-base text-[#4A191B] leading-[2.3] max-w-md mx-auto pt-1">
                         سے رشتہ مناکحت انجام پانا بفضلِ تعالیٰ طے پایا ہے، لہٰذا{' '}
-                        {inviteScope === 'valima'
+                        {inviteScope === 'full'
+                          ? 'محفلِ عقد، دعوتِ طعامِ عقد و ضیافتِ ولیمہ میں آپ کی شرکت و طعام کے متمنی:'
+                          : inviteScope === 'valima'
                           ? 'ضیافتِ ولیمہ میں آپ کی شرکت و طعام کے متمنی:'
-                          : inviteScope === 'nikah'
-                          ? 'محفلِ عقد میں آپ کی شرکت و دعاؤں کے متمنی:'
                           : 'محفلِ عقد میں شرکت اور ضیافتِ ولیمہ میں طعام کے متمنی:'}
                       </p>
 
@@ -519,52 +550,61 @@ export function InvitationCard({
 
       {/* Practical Event Strip (Directions, Add to Calendar & Countdown) — only in invite mode */}
       {mode === 'invite' && (
-        <section className="no-print space-y-6 pt-2">
+        <section className="no-print space-y-6 pt-2 animate-fade-up animate-delay-3">
           {/* Countdown Ribbon */}
           {!timeLeft.passed && (
-            <div className="charcoal-stripe-bg border border-[#C9A65C]/45 px-6 py-7 text-center text-[#FBF8F3]">
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mb-5">
-                <p className="text-xs tracking-[0.18em] text-[#E5D4AD]">
-                  {countdownLabelEn}
-                </p>
-                <span className="text-[#C9A65C]/50 hidden sm:inline" aria-hidden="true">·</span>
-                <p className="font-urdu-tight text-sm text-[#E5D4AD]" dir="rtl">
-                  {countdownLabelUr}
-                </p>
-              </div>
-              <div className="grid grid-cols-4 gap-3 sm:gap-6 max-w-lg mx-auto">
-                {[
-                  { label: 'Days', value: timeLeft.days },
-                  { label: 'Hours', value: timeLeft.hours },
-                  { label: 'Minutes', value: timeLeft.minutes },
-                  { label: 'Seconds', value: timeLeft.seconds },
-                ].map((unit) => (
-                  <div key={unit.label} className="space-y-1">
-                    <div className="font-display text-3xl sm:text-5xl font-semibold text-[#E5D4AD] tabular-nums">
-                      {String(unit.value).padStart(2, '0')}
+            <div className="relative charcoal-stripe-bg border border-[#C9A65C]/45 px-6 py-7 text-center text-[#FBF8F3] overflow-hidden">
+              <AmbientMotes tone="gold-dark" className="opacity-50" />
+              <div className="relative z-10">
+                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mb-5">
+                  <p className="text-xs tracking-[0.18em] text-[#E5D4AD]">
+                    {countdownLabelEn}
+                  </p>
+                  <span className="text-[#C9A65C]/50 hidden sm:inline" aria-hidden="true">
+                    ·
+                  </span>
+                  <p className="font-urdu-tight text-sm text-[#E5D4AD]" dir="rtl">
+                    {countdownLabelUr}
+                  </p>
+                </div>
+                <div className="grid grid-cols-4 gap-3 sm:gap-6 max-w-lg mx-auto">
+                  {[
+                    { label: 'Days', value: timeLeft.days },
+                    { label: 'Hours', value: timeLeft.hours },
+                    { label: 'Minutes', value: timeLeft.minutes },
+                    { label: 'Seconds', value: timeLeft.seconds },
+                  ].map((unit) => (
+                    <div key={unit.label} className="space-y-1">
+                      <div className="font-display text-3xl sm:text-5xl font-semibold text-[#E5D4AD] tabular-nums">
+                        {String(unit.value).padStart(2, '0')}
+                      </div>
+                      <div className="text-xs text-[#D6CEBE]/80">{unit.label}</div>
                     </div>
-                    <div className="text-xs text-[#D6CEBE]/80">{unit.label}</div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
           )}
 
-          {/* Event Schedule, Map & Calendar Actions */}
+          {/* Event Schedule, Map & Calendar Actions with subtle hover lift */}
           <div
             className={`grid gap-5 ${
               activeEvents.length === 1
                 ? 'grid-cols-1 max-w-xl mx-auto'
-                : 'grid-cols-1 md:grid-cols-2'
+                : activeEvents.length === 2
+                ? 'grid-cols-1 md:grid-cols-2'
+                : 'grid-cols-1 md:grid-cols-3'
             }`}
           >
             {activeEvents.map(({ key, data }) => (
               <div
                 key={key}
-                className="bg-[#FFFFFF] border border-[#C9A65C]/35 p-6 flex flex-col justify-between gap-5"
+                className="bg-[#FFFFFF] border border-[#C9A65C]/35 p-6 flex flex-col justify-between gap-5 transition-transform duration-200 hover:-translate-y-1"
               >
                 <div className="space-y-2">
-                  <p className="text-xs text-[#A67C2E]">{data.hijriEn}</p>
+                  <p className="text-xs text-[#A67C2E]">
+                    {data.dayLabelEn} · {data.hijriEn}
+                  </p>
                   <h3 className="font-display text-2xl font-semibold text-[#5E1159]">
                     {data.titleEn}
                   </h3>
@@ -579,7 +619,7 @@ export function InvitationCard({
                     href={getGoogleMapsUrl(data.mapsQuery)}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 text-xs sm:text-sm font-medium bg-[#5E1159] hover:bg-[#430A3F] text-[#FBF8F3] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 text-xs sm:text-sm font-medium bg-[#5E1159] hover:bg-[#430A3F] active:scale-[0.98] text-[#FBF8F3] transition-all whitespace-nowrap"
                   >
                     <MapPin className="w-4 h-4 shrink-0" />
                     <span>Directions</span>
@@ -587,7 +627,7 @@ export function InvitationCard({
                   <button
                     type="button"
                     onClick={() => downloadCalendarEvent(key)}
-                    className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 text-xs sm:text-sm font-medium border border-[#C9A65C]/50 text-[#1F1B18] hover:bg-[#F4EFE6] transition-colors whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 text-xs sm:text-sm font-medium border border-[#C9A65C]/50 text-[#1F1B18] hover:bg-[#F4EFE6] active:scale-[0.98] transition-all whitespace-nowrap cursor-pointer"
                   >
                     <CalendarPlus className="w-4 h-4 text-[#A67C2E] shrink-0" />
                     <span>Add to Calendar</span>
@@ -604,16 +644,16 @@ export function InvitationCard({
         <div className="no-print border-t border-[#C9A65C]/30 pt-6 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-0.5">
             <p className="font-display text-lg font-semibold text-[#1F1B18]">
-              Send a Personalized Invite on WhatsApp
+              Send Personalized or General Invites on WhatsApp
             </p>
             <p className="text-xs sm:text-sm text-[#5C524A]">
-              Add a guest’s name, choose Nikah, Valima, or Gratitude mode, and share in one tap.
+              Send to a named guest or share a ready broadcast message—choose Nikah &amp; Valima, Full with Nikah Dinner, or Gratitude mode.
             </p>
           </div>
           <button
             type="button"
             onClick={onOpenStudio}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 bg-[#1F1B18] hover:bg-[#3A322C] text-[#FBF8F3] text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="gold-shimmer inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 bg-[#1F1B18] hover:bg-[#3A322C] active:scale-[0.98] text-[#FBF8F3] text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Share2 className="w-4 h-4 text-[#C9A65C]" />
             <span>Open WhatsApp Sender</span>

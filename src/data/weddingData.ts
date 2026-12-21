@@ -1,6 +1,7 @@
-export type InviteScope = 'full' | 'valima' | 'nikah';
+export type InviteScope = 'nikah_valima' | 'full' | 'valima';
 export type CardMode = 'invite' | 'thanks';
 export type LanguageView = 'both' | 'ur' | 'en';
+export type AudienceType = 'named' | 'general';
 
 export interface HonorificOption {
   id: string;
@@ -8,6 +9,14 @@ export interface HonorificOption {
   labelUr: string;
   suffixEn?: string;
   suffixUr?: string;
+}
+
+export interface GeneralSalutationOption {
+  id: string;
+  labelEn: string;
+  labelUr: string;
+  greetingEn: string;
+  greetingUr: string;
 }
 
 export interface GuestRecord {
@@ -26,6 +35,8 @@ export interface GuestRecord {
 }
 
 export interface PersonalizedParams {
+  audienceType: AudienceType;
+  generalSalutationId: string;
   to: string;
   honorificId: string;
   customHonorific: string;
@@ -82,14 +93,22 @@ export const WEDDING_DATA = {
     fullCard: {
       src: '/assets/aistudio/WhatsApp_Image_2026-12-20_at_2.23.39_PM_03d670b6.jpeg',
       titleEn: 'Wedding Ceremony & Valima Reception Card',
-      titleUr: 'مکمل دعوت نامہ (محفلِ عقد و دعوتِ ولیمہ)',
+      titleUr: 'دعوت نامہ (محفلِ عقد و دعوتِ ولیمہ)',
       aspect: 'square' as const,
+    },
+    aqdDinnerCard: {
+      src: '/assets/aistudio/walima_1836b0e9.jpeg',
+      titleEn: 'Aqd Dinner Card (Friday, 1st January 2027)',
+      titleUr: 'دعوتِ طعامِ عقد (بروز جمعہ، یکم جنوری ۲۰۲۷ء)',
+      aspect: 'landscape' as const,
     },
   },
 
   events: {
     nikah: {
       id: 'nikah',
+      dayLabelEn: 'Day 1 · 1st Jan',
+      dayLabelUr: 'پہلا دن · یکم جنوری',
       titleEn: 'Wedding Ceremony (Nikah)',
       titleUr: 'محفلِ عقد',
       dateEn: 'Friday, 1st January 2027',
@@ -100,15 +119,34 @@ export const WEDDING_DATA = {
       venueEn: 'Hazrat Bilal Masjid, Grand Corner, Parbhani',
       venueUr: 'مسجد حضرت بلال، گرینڈ کارنر، پربھنی',
       mapsQuery: 'Hazrat Bilal Masjid Grand Corner Parbhani Maharashtra',
-      // Approximate Asar time in Parbhani, Jan 1 2027: 4:30 PM IST
       startIso: '2027-01-01T16:30:00+05:30',
       icsStart: '20270101T110000Z',
       icsEnd: '20270101T123000Z',
     },
+    aqdDinner: {
+      id: 'aqd_dinner',
+      dayLabelEn: 'Day 1 · Dinner',
+      dayLabelUr: 'پہلا دن · طعام',
+      titleEn: 'Nikah Dinner (After Magrib)',
+      titleUr: 'دعوتِ طعامِ عقد',
+      dateEn: 'Friday, 1st January 2027',
+      hijriEn: '22 Rajab-ul-Murajjab 1448 H.',
+      dateUr: '۱ جنوری ۲۰۲۷ء بمطابق ۲۲ رجب المرجب ۱۴۴۸ھ',
+      dayTimeUr: 'بروز جمعہ بعد نمازِ مغرب',
+      timeEn: 'After Namaz-e-Magrib',
+      venueEn: 'Ali Garden Function Hall, Dargah Road, Parbhani',
+      venueUr: 'علی گارڈن فنکشن ہال، درگاہ روڈ، پربھنی',
+      mapsQuery: 'Ali Garden Function Hall Dargah Road Parbhani Maharashtra',
+      startIso: '2027-01-01T18:15:00+05:30',
+      icsStart: '20270101T124500Z',
+      icsEnd: '20270101T160000Z',
+    },
     valima: {
       id: 'valima',
-      titleEn: 'Valima Reception',
-      titleUr: 'دعوتِ ولیمہ',
+      dayLabelEn: 'Day 2 · 2nd Jan',
+      dayLabelUr: 'دوسرا دن · ۲ جنوری',
+      titleEn: 'Valima Reception (Dinner)',
+      titleUr: 'دعوتِ ولیمہ مسنونہ (طعام)',
       dateEn: 'Saturday, 2nd January 2027',
       hijriEn: '23 Rajab-ul-Murajjab 1448 H.',
       dateUr: '۲ جنوری ۲۰۲۷ء بمطابق ۲۳ رجب المرجب ۱۴۴۸ھ',
@@ -152,24 +190,62 @@ export const HONORIFICS: HonorificOption[] = [
   { id: 'custom', labelEn: 'Custom', labelUr: 'اپنی مرضی سے' },
 ];
 
+export const GENERAL_SALUTATIONS: GeneralSalutationOption[] = [
+  {
+    id: 'guests',
+    labelEn: 'Respected Guests (Aam)',
+    labelUr: 'معزز مہمانِ گرامی',
+    greetingEn: 'Respected Guest',
+    greetingUr: 'محترم مہمانِ گرامی',
+  },
+  {
+    id: 'relatives',
+    labelEn: 'Dear Relatives',
+    labelUr: 'عزیز و اقارب',
+    greetingEn: 'Dear Relatives',
+    greetingUr: 'عزیز و اقارب',
+  },
+  {
+    id: 'friends',
+    labelEn: 'Dear Friends & Ahbab',
+    labelUr: 'دوست و احباب',
+    greetingEn: 'Dear Friends',
+    greetingUr: 'معزز دوست و احباب',
+  },
+  {
+    id: 'elders',
+    labelEn: 'Respected Elders & Scholars',
+    labelUr: 'بزرگان و علمائے کرام',
+    greetingEn: 'Respected Elders',
+    greetingUr: 'بزرگانِ محترم',
+  },
+  {
+    id: 'colleagues',
+    labelEn: 'Colleagues & Well-Wishers',
+    labelUr: 'رفقائے کار و خیر خواہان',
+    greetingEn: 'Dear Colleagues',
+    greetingUr: 'معزز رفقائے کار',
+  },
+];
+
 export const INVITE_SCOPES: { id: InviteScope; labelEn: string; labelUr: string; shortEn: string }[] = [
   {
+    id: 'nikah_valima',
+    labelEn: 'Nikah (1 Jan Asar) & Valima Dinner (2 Jan)',
+    labelUr: 'محفلِ عقد (۱ جنوری عصر) و دعوتِ ولیمہ (۲ جنوری مغرب)',
+    shortEn: 'Nikah & Valima Dinner',
+  },
+  {
     id: 'full',
-    labelEn: 'Full Invitation (Nikah & Valima)',
-    labelUr: 'مکمل دعوت (محفلِ عقد و دعوتِ ولیمہ)',
-    shortEn: 'Nikah + Valima',
+    labelEn: 'Full Invitation (Nikah, Nikah Dinner & Valima)',
+    labelUr: 'مکمل دعوت (محفلِ عقد، طعامِ عقد و دعوتِ ولیمہ)',
+    shortEn: 'Nikah + Nikah Dinner + Valima',
   },
   {
     id: 'valima',
-    labelEn: 'Valima Reception Only (2 Jan)',
-    labelUr: 'دعوتِ ولیمہ مسنونہ (۲ جنوری)',
-    shortEn: 'Valima · 2 Jan',
-  },
-  {
-    id: 'nikah',
-    labelEn: 'Nikah Ceremony Only (1 Jan Asar)',
-    labelUr: 'محفلِ عقد (۱ جنوری بعد نمازِ عصر)',
-    shortEn: 'Nikah · 1 Jan Asar',
+    labelEn: 'Valima Dinner Only (2 Jan Magrib)',
+    labelUr: 'صرف دعوتِ ولیمہ مسنونہ (۲ جنوری بعد مغرب)',
+    shortEn: 'Valima Dinner · 2 Jan',
   },
 ];
 
@@ -177,13 +253,18 @@ export function formatGuestSalutation(
   name: string,
   honorificId: string,
   customHonorific: string,
-  withFamily: boolean
+  withFamily: boolean,
+  audienceType: AudienceType = 'named',
+  generalSalutationId = 'guests'
 ): { en: string; ur: string } {
   const cleanName = name.trim();
-  if (!cleanName) {
+
+  if (audienceType === 'general' || !cleanName) {
+    const preset =
+      GENERAL_SALUTATIONS.find((g) => g.id === generalSalutationId) || GENERAL_SALUTATIONS[0];
     return {
-      en: withFamily ? 'Respected Guest & Family' : 'Respected Guest',
-      ur: withFamily ? 'محترم مہمانِ گرامی مع اہل و عیال' : 'محترم مہمانِ گرامی',
+      en: withFamily ? `${preset.greetingEn} & Family` : preset.greetingEn,
+      ur: withFamily ? `${preset.greetingUr} مع اہل و عیال` : preset.greetingUr,
     };
   }
 
@@ -207,7 +288,11 @@ export function formatGuestSalutation(
   const enParts = [
     prefixEn,
     cleanName,
-    suffixEn && !alreadyHasSahabEn && honorificId !== 'none' && honorificId !== 'custom' && honorificId !== 'mrs_mr'
+    suffixEn &&
+    !alreadyHasSahabEn &&
+    honorificId !== 'none' &&
+    honorificId !== 'custom' &&
+    honorificId !== 'mrs_mr'
       ? suffixEn
       : '',
   ].filter(Boolean);
@@ -215,7 +300,11 @@ export function formatGuestSalutation(
   const urParts = [
     prefixUr,
     cleanName,
-    suffixUr && !alreadyHasSahabUr && honorificId !== 'none' && honorificId !== 'custom' && honorificId !== 'mrs_mr'
+    suffixUr &&
+    !alreadyHasSahabUr &&
+    honorificId !== 'none' &&
+    honorificId !== 'custom' &&
+    honorificId !== 'mrs_mr'
       ? suffixUr
       : '',
   ].filter(Boolean);
@@ -234,6 +323,8 @@ export function formatGuestSalutation(
 export function buildPersonalizedUrl(
   baseOrigin: string,
   params: {
+    audienceType?: AudienceType;
+    generalSalutationId?: string;
     name: string;
     honorificId: string;
     customHonorific?: string;
@@ -248,19 +339,27 @@ export function buildPersonalizedUrl(
   url.pathname = '/';
   url.search = '';
 
-  if (params.name.trim()) {
+  const isGeneral = params.audienceType === 'general' || !params.name.trim();
+
+  if (isGeneral) {
+    url.searchParams.set('g', '1');
+    if (params.generalSalutationId && params.generalSalutationId !== 'guests') {
+      url.searchParams.set('gs', params.generalSalutationId);
+    }
+  } else {
     url.searchParams.set('to', params.name.trim());
+    if (params.honorificId && params.honorificId !== 'janab') {
+      url.searchParams.set('h', params.honorificId);
+    }
+    if (params.honorificId === 'custom' && params.customHonorific?.trim()) {
+      url.searchParams.set('hc', params.customHonorific.trim());
+    }
   }
-  if (params.honorificId && params.honorificId !== 'janab') {
-    url.searchParams.set('h', params.honorificId);
-  }
-  if (params.honorificId === 'custom' && params.customHonorific?.trim()) {
-    url.searchParams.set('hc', params.customHonorific.trim());
-  }
+
   if (params.withFamily) {
     url.searchParams.set('fam', '1');
   }
-  if (params.inviteScope !== 'full') {
+  if (params.inviteScope !== 'nikah_valima') {
     url.searchParams.set('invite', params.inviteScope);
   }
   if (params.lang !== 'both') {
@@ -278,15 +377,25 @@ export function buildPersonalizedUrl(
   return url.toString();
 }
 
-export function parsePersonalizedUrl(search: string): PersonalizedParams & { initialView: 'card' | 'studio' } {
+export function parsePersonalizedUrl(
+  search: string
+): PersonalizedParams & { initialView: 'card' | 'studio' } {
   const sp = new URLSearchParams(search);
   const to = sp.get('to') || '';
+  const generalSalutationId = sp.get('gs') || 'guests';
+  const audienceType: AudienceType = to.trim() ? 'named' : 'general';
   const honorificId = sp.get('h') || 'janab';
   const customHonorific = sp.get('hc') || '';
   const withFamily = sp.get('fam') === '1';
-  const rawScope = sp.get('invite') as InviteScope | null;
-  const inviteScope: InviteScope =
-    rawScope && ['full', 'valima', 'nikah'].includes(rawScope) ? rawScope : 'full';
+
+  const rawScope = sp.get('invite') as string | null;
+  let inviteScope: InviteScope = 'nikah_valima';
+  if (rawScope === 'full' || rawScope === 'valima' || rawScope === 'nikah_valima') {
+    inviteScope = rawScope;
+  } else if (rawScope === 'aqd_dinner') {
+    inviteScope = 'full';
+  }
+
   const rawLang = sp.get('lang') as LanguageView | null;
   const lang: LanguageView = rawLang && ['both', 'ur', 'en'].includes(rawLang) ? rawLang : 'both';
   const rawMode = sp.get('mode') as CardMode | null;
@@ -298,6 +407,7 @@ export function parsePersonalizedUrl(search: string): PersonalizedParams & { ini
   const hasGuestParam =
     !isStudioRequested &&
     (sp.has('g') ||
+      sp.has('gs') ||
       Boolean(to.trim()) ||
       sp.has('h') ||
       sp.has('hc') ||
@@ -308,6 +418,8 @@ export function parsePersonalizedUrl(search: string): PersonalizedParams & { ini
       sp.has('note'));
 
   return {
+    audienceType,
+    generalSalutationId,
     to,
     honorificId,
     customHonorific,
@@ -322,6 +434,8 @@ export function parsePersonalizedUrl(search: string): PersonalizedParams & { ini
 }
 
 export function formatWhatsAppMessage(params: {
+  audienceType?: AudienceType;
+  generalSalutationId?: string;
   name: string;
   honorificId: string;
   customHonorific?: string;
@@ -336,14 +450,16 @@ export function formatWhatsAppMessage(params: {
     params.name,
     params.honorificId,
     params.customHonorific || '',
-    params.withFamily
+    params.withFamily,
+    params.audienceType || (params.name.trim() ? 'named' : 'general'),
+    params.generalSalutationId || 'guests'
   );
 
   if (params.mode === 'thanks') {
     const urBlock = [
       'بِسْمِ اللّٰہِ الرَّحْمٰنِ الرَّحِیْمِ',
       '',
-      `السلام علیکم ورحمۃ اللّٰہ وبرکاتہ`,
+      'السلام علیکم ورحمۃ اللّٰہ وبرکاتہ',
       `*بخدمتِ گرامی: ${salutation.ur}*`,
       '',
       '*اظہارِ تشکر*',
@@ -383,28 +499,44 @@ export function formatWhatsAppMessage(params: {
   const eventsUr: string[] = [];
   const eventsEn: string[] = [];
 
-  if (params.inviteScope === 'full' || params.inviteScope === 'nikah') {
-    eventsUr.push(`• *محفلِ عقد:* ۱ جنوری ۲۰۲۷ء بمطابق ۲۲ رجب ۱۴۴۸ھ، بروز جمعہ بعد نمازِ عصر\n  مسجد حضرت بلال، گرینڈ کارنر، پربھنی`);
-    eventsEn.push(`• *Wedding Ceremony (Nikah):* Friday, 1st Jan 2027 (After Asar)\n  Hazrat Bilal Masjid, Grand Corner, Parbhani`);
+  if (params.inviteScope === 'nikah_valima' || params.inviteScope === 'full') {
+    eventsUr.push(
+      `• *محفلِ عقد:* ۱ جنوری ۲۰۲۷ء بمطابق ۲۲ رجب ۱۴۴۸ھ، بروز جمعہ بعد نمازِ عصر\n  مسجد حضرت بلال، گرینڈ کارنر، پربھنی`
+    );
+    eventsEn.push(
+      `• *Wedding Ceremony (Nikah):* Friday, 1st Jan 2027 (After Asar)\n  Hazrat Bilal Masjid, Grand Corner, Parbhani`
+    );
   }
-  if (params.inviteScope === 'full' || params.inviteScope === 'valima') {
-    eventsUr.push(`• *دعوتِ ولیمہ (طعام):* ۲ جنوری ۲۰۲۷ء بمطابق ۲۳ رجب ۱۴۴۸ھ، بروز ہفتہ بعد نمازِ مغرب\n  علی گارڈن فنکشن ہال، درگاہ روڈ، پربھنی`);
-    eventsEn.push(`• *Valima Reception (Dinner):* Saturday, 2nd Jan 2027 (23 Rajab 1448 H.), After Magrib\n  Ali Garden Function Hall, Dargah Road, Parbhani`);
+  if (params.inviteScope === 'full') {
+    eventsUr.push(
+      `• *دعوتِ طعامِ عقد:* ۱ جنوری ۲۰۲۷ء، بروز جمعہ بعد نمازِ مغرب\n  علی گارڈن فنکشن ہال، درگاہ روڈ، پربھنی`
+    );
+    eventsEn.push(
+      `• *Nikah Dinner:* Friday, 1st Jan 2027 (After Magrib)\n  Ali Garden Function Hall, Dargah Road, Parbhani`
+    );
+  }
+  if (params.inviteScope === 'nikah_valima' || params.inviteScope === 'full' || params.inviteScope === 'valima') {
+    eventsUr.push(
+      `• *دعوتِ ولیمہ (طعام):* ۲ جنوری ۲۰۲۷ء بمطابق ۲۳ رجب ۱۴۴۸ھ، بروز ہفتہ بعد نمازِ مغرب\n  علی گارڈن فنکشن ہال، درگاہ روڈ، پربھنی`
+    );
+    eventsEn.push(
+      `• *Valima Reception (Dinner):* Saturday, 2nd Jan 2027 (23 Rajab 1448 H.), After Magrib\n  Ali Garden Function Hall, Dargah Road, Parbhani`
+    );
   }
 
   const headingUr =
-    params.inviteScope === 'valima'
+    params.inviteScope === 'full'
+      ? 'مکمل دعوت نامہ — عقد، طعامِ عقد و ولیمہ'
+      : params.inviteScope === 'valima'
       ? 'دعوتِ ولیمہ مسنونہ'
-      : params.inviteScope === 'nikah'
-      ? 'دعوتِ محفلِ عقد'
       : 'دعوت نامہ — محفلِ عقد و ولیمہ';
 
   const headingEn =
-    params.inviteScope === 'valima'
-      ? 'Valima Invitation'
-      : params.inviteScope === 'nikah'
-      ? 'Wedding Ceremony (Nikah) Invitation'
-      : 'Wedding & Valima Invitation';
+    params.inviteScope === 'full'
+      ? 'Wedding, Nikah Dinner & Valima Invitation'
+      : params.inviteScope === 'valima'
+      ? 'Valima Reception Invitation'
+      : 'Wedding Ceremony (Nikah) & Valima Invitation';
 
   const urInvite = [
     'بِسْمِ اللّٰہِ الرَّحْمٰنِ الرَّحِیْمِ',
@@ -413,7 +545,7 @@ export function formatWhatsAppMessage(params: {
     `*بخدمتِ گرامی: ${salutation.ur}*`,
     '',
     `*${headingUr}*`,
-    'نہایت ادب و احترام کے ساتھ ہمارے نورِ نظر *احمد رضا* (B.E. Mechanical) ہمراہ *بنش انعم* (B.Tech. Food) کی خوشی کے موقع پر آپ کو شرکت کی پرخلوص دعوت دی جاتی ہے۔',
+    'نہایت ادب و احترام کے ساتھ ہمارے نورِ نظر *احمد رضا* ہمراہ *بنش انعم* کی خوشی کے موقع پر آپ کو شرکت کی پرخلوص دعوت دی جاتی ہے۔',
     '',
     ...eventsUr,
     params.note?.trim() ? `\n${params.note.trim()}` : '',
@@ -469,7 +601,7 @@ export function getGoogleMapsUrl(query: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
-export function downloadCalendarEvent(eventKey: 'nikah' | 'valima'): void {
+export function downloadCalendarEvent(eventKey: 'nikah' | 'aqdDinner' | 'valima'): void {
   const ev = WEDDING_DATA.events[eventKey];
   const ics = [
     'BEGIN:VCALENDAR',
@@ -479,12 +611,12 @@ export function downloadCalendarEvent(eventKey: 'nikah' | 'valima'): void {
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     `UID:${ev.id}-20270101@dawatnama.parbhani`,
-    `DTSTAMP:20261220T000000Z`,
+    'DTSTAMP:20261220T000000Z',
     `DTSTART:${ev.icsStart}`,
     `DTEND:${ev.icsEnd}`,
     `SUMMARY:${ev.titleEn} — Ahmed Raza & Binish Anam`,
     `LOCATION:${ev.venueEn}`,
-    `DESCRIPTION:Hosted by Mrs. & Mr. Maulana Muhammad Rafiuddin Ashrafi, Dargah Road, Parbhani.`,
+    'DESCRIPTION:Hosted by Mrs. & Mr. Maulana Muhammad Rafiuddin Ashrafi, Dargah Road, Parbhani.',
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n');

@@ -5,6 +5,7 @@ import { InvitationCard } from './components/InvitationCard';
 import { OriginalCardsModal } from './components/OriginalCardsModal';
 import { WhatsAppStudio } from './components/WhatsAppStudio';
 import {
+  AudienceType,
   CardMode,
   InviteScope,
   LanguageView,
@@ -27,6 +28,8 @@ export default function App() {
   const [isHostPreview, setIsHostPreview] = useState(false);
 
   const [view, setView] = useState<'card' | 'studio'>(initial.initialView);
+  const [audienceType, setAudienceType] = useState<AudienceType>(initial.audienceType);
+  const [generalSalutationId, setGeneralSalutationId] = useState(initial.generalSalutationId);
   const [guestName, setGuestName] = useState(initial.to);
   const [honorificId, setHonorificId] = useState(initial.honorificId);
   const [customHonorific, setCustomHonorific] = useState(initial.customHonorific);
@@ -37,11 +40,12 @@ export default function App() {
   const [note, setNote] = useState(initial.note);
   const [isPersonalized, setIsPersonalized] = useState(initial.isPersonalized);
 
-  // Show the ceremonial envelope overlay automatically when opening a personalized guest link
-  const [showEnvelope, setShowEnvelope] = useState(initial.isPersonalized && initial.initialView === 'card');
+  // Show the ceremonial envelope overlay automatically when opening a guest link
+  const [showEnvelope, setShowEnvelope] = useState(
+    initial.isPersonalized && initial.initialView === 'card'
+  );
 
   const [originalModalOpen, setOriginalModalOpen] = useState(false);
-
   const [soundOn, setSoundOn] = useState(() => getSoundEnabled());
 
   // Play a gentle Islamic (Maqam Hijaz) chime on every click/tap anywhere on the invitation
@@ -49,7 +53,6 @@ export default function App() {
     const handleGlobalClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
-      // Dedicated tones handled directly by these buttons
       if (target.closest('[data-sound="envelope"]') || target.closest('[data-sound="toggle"]')) {
         return;
       }
@@ -74,11 +77,9 @@ export default function App() {
     setShowEnvelope(false);
   }
 
-  function handleOpenOriginalCards() {
-    setOriginalModalOpen(true);
-  }
-
   function handlePreviewGuest(params: {
+    audienceType: AudienceType;
+    generalSalutationId: string;
     name: string;
     honorificId: string;
     customHonorific: string;
@@ -88,6 +89,8 @@ export default function App() {
     mode: CardMode;
     note: string;
   }) {
+    setAudienceType(params.audienceType);
+    setGeneralSalutationId(params.generalSalutationId);
     setGuestName(params.name);
     setHonorificId(params.honorificId);
     setCustomHonorific(params.customHonorific);
@@ -104,12 +107,15 @@ export default function App() {
   }
 
   const showHostControls = !isGuestLink;
+  const allowDinnerCard = showHostControls || inviteScope === 'full';
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FBF8F3] text-[#1F1B18]">
       {/* Ceremonial Envelope Reveal Overlay */}
       {showEnvelope && (
         <EnvelopeOverlay
+          audienceType={audienceType}
+          generalSalutationId={generalSalutationId}
           guestName={guestName}
           honorificId={honorificId}
           customHonorific={customHonorific}
@@ -169,7 +175,7 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => handleOpenOriginalCards()}
+              onClick={() => setOriginalModalOpen(true)}
               className="hover:text-[#5E1159] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Printed Card
@@ -200,7 +206,11 @@ export default function App() {
               title={soundOn ? 'Islamic chime on (click to mute)' : 'Sound muted (click to enable)'}
               className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center border border-[#C9A65C]/40 bg-[#FBF8F3] text-[#5E1159] hover:bg-[#F4EFE6] transition-colors cursor-pointer shrink-0"
             >
-              {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 text-[#8C8074]" />}
+              {soundOn ? (
+                <Volume2 className="w-4 h-4" />
+              ) : (
+                <VolumeX className="w-4 h-4 text-[#8C8074]" />
+              )}
             </button>
 
             {showHostControls ? (
@@ -217,7 +227,7 @@ export default function App() {
             ) : (
               <button
                 type="button"
-                onClick={() => handleOpenOriginalCards()}
+                onClick={() => setOriginalModalOpen(true)}
                 className="md:hidden min-h-[40px] px-3.5 py-2 text-xs font-medium bg-[#5E1159] hover:bg-[#430A3F] text-[#FBF8F3] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Printed Card
@@ -253,6 +263,8 @@ export default function App() {
           <WhatsAppStudio onPreviewGuest={handlePreviewGuest} />
         ) : (
           <InvitationCard
+            audienceType={audienceType}
+            generalSalutationId={generalSalutationId}
             guestName={guestName}
             honorificId={honorificId}
             customHonorific={customHonorific}
@@ -263,7 +275,7 @@ export default function App() {
             note={note}
             isPersonalized={isGuestLink || isPersonalized}
             onChangeLang={setLang}
-            onOpenOriginalCards={handleOpenOriginalCards}
+            onOpenOriginalCards={() => setOriginalModalOpen(true)}
             onReplayEnvelope={() => setShowEnvelope(true)}
             onOpenStudio={() => {
               if (showHostControls) {
@@ -315,15 +327,13 @@ export default function App() {
                 </button>
               </>
             )}
-            {isGuestLink && (
-              <button
-                type="button"
-                onClick={() => handleOpenOriginalCards()}
-                className="hover:text-[#5E1159] transition-colors cursor-pointer whitespace-nowrap"
-              >
-                Wedding &amp; Valima Card
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setOriginalModalOpen(true)}
+              className="hover:text-[#5E1159] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              Printed Card
+            </button>
           </div>
         </div>
       </footer>
@@ -331,6 +341,7 @@ export default function App() {
       {/* Original Printed Card Viewer */}
       <OriginalCardsModal
         open={originalModalOpen}
+        allowDinnerCard={allowDinnerCard}
         onClose={() => setOriginalModalOpen(false)}
       />
     </div>

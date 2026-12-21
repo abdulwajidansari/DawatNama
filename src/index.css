@@ -36,50 +36,83 @@
 
   .font-urdu {
     font-family: var(--font-urdu);
-    line-height: 2.25;
+    line-height: 2.35;
   }
 
   .font-urdu-tight {
     font-family: var(--font-urdu);
-    line-height: 1.9;
+    line-height: 2;
   }
 
   .font-arabic {
     font-family: var(--font-arabic);
-    line-height: 1.85;
+    line-height: 1.9;
   }
 }
 
 /* Subtle damask texture mirroring the attached printed invitation card */
 .damask-bg {
   background-color: #FBF8F3;
-  background-image: url("data:image/svg+xml,%3Csvg width='96' height='96' viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C9A65C' stroke-opacity='0.14' stroke-width='0.9'%3E%3Cpath d='M48 8c8 10 18 14 28 16-8 10-10 18-10 24 0 6 2 14 10 24-10 2-20 6-28 16-8-10-18-14-28-16 8-10 10-18 10-24 0-6-2-14-10-24 10-2 20-6 28-16z'/%3E%3Cpath d='M48 24c4 5 9 8 14 10-4 5-5 9-5 14s1 9 5 14c-5 2-10 5-14 10-4-5-9-8-14-10 4-5 5-9 5-14s-1-9-5-14c5-2 10-5 14-10z'/%3E%3Ccircle cx='48' cy='48' r='3.5'/%3E%3Cpath d='M0 0c8 10 18 14 28 16M96 0c-8 10-18 14-28 16M0 96c8-10 18-14 28-16M96 96c-8-10-18-14-28-16'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg width='96' height='96' viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C9A65C' stroke-opacity='0.16' stroke-width='0.9'%3E%3Cpath d='M48 8c8 10 18 14 28 16-8 10-10 18-10 24 0 6 2 14 10 24-10 2-20 6-28 16-8-10-18-14-28-16 8-10 10-18 10-24 0-6-2-14-10-24 10-2 20-6 28-16z'/%3E%3Cpath d='M48 24c4 5 9 8 14 10-4 5-5 9-5 14s1 9 5 14c-5 2-10 5-14 10-4-5-9-8-14-10 4-5 5-9 5-14s-1-9-5-14c5-2 10-5 14-10z'/%3E%3Ccircle cx='48' cy='48' r='3.5'/%3E%3Cpath d='M0 0c8 10 18 14 28 16M96 0c-8 10-18 14-28 16M0 96c8-10 18-14 28-16M96 96c-8-10-18-14-28-16'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 /* Charcoal vertical pinstripe motif honoring the printed Urdu card border */
 .charcoal-stripe-bg {
   background-color: #1A1816;
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(201, 166, 92, 0.08) 0px,
-    rgba(201, 166, 92, 0.08) 2px,
-    transparent 2px,
-    transparent 16px
-  );
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(201, 166, 92, 0.16), transparent 62%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(201, 166, 92, 0.08) 0px,
+      rgba(201, 166, 92, 0.08) 2px,
+      transparent 2px,
+      transparent 16px
+    );
 }
 
 /* Subtle ceremonial card shadow */
 .card-shadow {
   box-shadow:
-    0 24px 60px -24px rgba(31, 27, 24, 0.16),
-    0 4px 16px -4px rgba(94, 17, 89, 0.06);
+    0 28px 70px -26px rgba(31, 27, 24, 0.2),
+    0 6px 20px -6px rgba(94, 17, 89, 0.08);
+}
+
+/* Golden shimmer text / border sweep (GPU transform only) */
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.gold-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.gold-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 244, 214, 0.34),
+    transparent
+  );
+  transform: translateX(-120%);
+  animation: shimmerSweep 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
 }
 
 /* Smooth reveal animation using compositor-only properties */
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -88,12 +121,112 @@
 }
 
 .animate-fade-up {
-  animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-delay-1 {
+  animation-delay: 0.1s;
+}
+.animate-delay-2 {
+  animation-delay: 0.2s;
+}
+.animate-delay-3 {
+  animation-delay: 0.32s;
+}
+.animate-delay-4 {
+  animation-delay: 0.44s;
+}
+
+/* Ceremonial envelope open / exit */
+@keyframes envelopeExit {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.04) translateY(-28px);
+  }
+}
+
+.animate-envelope-exit {
+  animation: envelopeExit 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Gentle breathing halo for the royal crest */
+@keyframes crestBreathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+.animate-crest {
+  animation: crestBreathe 4.2s ease-in-out infinite;
+}
+
+/* Delicate floating golden motes */
+@keyframes floatMote {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.85);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.72;
+  }
+  75% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(10px, -48px, 0) scale(1.08);
+    opacity: 0;
+  }
+}
+
+.animate-mote {
+  animation: floatMote var(--mote-dur, 7s) ease-in-out var(--mote-delay, 0s) infinite;
+}
+
+/* Subtle slow rotation for geometric star filigree */
+@keyframes slowTurn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-slow-turn {
+  animation: slowTurn 44s linear infinite;
+}
+
+@keyframes gentlePulseOpacity {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-gold-glow {
+  animation: gentlePulseOpacity 3.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-up {
-    animation: none;
+  .animate-fade-up,
+  .animate-envelope-exit,
+  .animate-crest,
+  .animate-mote,
+  .animate-slow-turn,
+  .animate-gold-glow,
+  .gold-shimmer::after {
+    animation: none !important;
   }
   html {
     scroll-behavior: auto;
