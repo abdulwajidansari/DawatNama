@@ -64,18 +64,18 @@ function loadGuests(): GuestRecord[] {
 }
 
 export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
-  const [audienceType, setAudienceType] = useState<AudienceType>('named');
+  const [audienceType, setAudienceType] = useState<AudienceType>('general');
   const [generalSalutationId, setGeneralSalutationId] = useState('guests');
   const [name, setName] = useState('');
   const [honorificId, setHonorificId] = useState('janab');
   const [customHonorific, setCustomHonorific] = useState('');
-  const [withFamily, setWithFamily] = useState(true);
+  const [withFamily, setWithFamily] = useState(false);
   // Default: Nikah (1 Jan Asar) & Valima Dinner (2 Jan Magrib)
   const [inviteScope, setInviteScope] = useState<InviteScope>('nikah_valima');
   const [lang, setLang] = useState<LanguageView>('both');
   const [mode, setMode] = useState<CardMode>('invite');
   const [phone, setPhone] = useState('');
-  const [note, setNote] = useState('');
+  const note = '';
   const [baseUrl, setBaseUrl] = useState(() =>
     typeof window !== 'undefined' ? window.location.origin : ''
   );
@@ -271,7 +271,6 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
     setLang(g.lang);
     setMode(g.mode);
     setPhone(g.phone);
-    setNote(g.note);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -396,17 +395,6 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
             <div className="grid grid-cols-2 gap-1 p-1 bg-[#EFE8DA] border border-[#C9A65C]/30 rounded-md">
               <button
                 type="button"
-                onClick={() => setAudienceType('named')}
-                className={`min-h-[42px] px-3 py-2 text-xs sm:text-sm font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
-                  audienceType === 'named'
-                    ? 'bg-[#FBF8F3] text-[#5E1159] shadow-xs'
-                    : 'text-[#5C524A] hover:text-[#1F1B18]'
-                }`}
-              >
-                Named Guest (خاص نام)
-              </button>
-              <button
-                type="button"
                 onClick={() => setAudienceType('general')}
                 className={`min-h-[42px] px-3 py-2 text-xs sm:text-sm font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
                   audienceType === 'general'
@@ -415,6 +403,17 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
                 }`}
               >
                 General / Aam (عام)
+              </button>
+              <button
+                type="button"
+                onClick={() => setAudienceType('named')}
+                className={`min-h-[42px] px-3 py-2 text-xs sm:text-sm font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
+                  audienceType === 'named'
+                    ? 'bg-[#FBF8F3] text-[#5E1159] shadow-xs'
+                    : 'text-[#5C524A] hover:text-[#1F1B18]'
+                }`}
+              >
+                Named Guest (خاص نام)
               </button>
             </div>
           </div>
@@ -599,21 +598,6 @@ export function WhatsAppStudio({ onPreviewGuest }: WhatsAppStudioProps) {
                   />
                 </div>
               )}
-            </div>
-
-            {/* Optional Personal Note */}
-            <div className="space-y-1.5">
-              <label htmlFor="personal-note" className="block text-sm font-medium text-[#1F1B18]">
-                Short Note <span className="font-normal text-[#8C8074]">(optional)</span>
-              </label>
-              <textarea
-                id="personal-note"
-                rows={2}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="e.g., Aap ki tashrif aawri ka intezar rahega."
-                className="w-full px-3.5 py-2.5 text-sm bg-[#FBF8F3] border border-[#C9A65C]/45 text-[#1F1B18] placeholder:text-[#8C8074] focus:outline-none focus:border-[#5E1159] resize-none"
-              />
             </div>
 
             {/* Base URL */}

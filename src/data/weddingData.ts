@@ -457,128 +457,76 @@ export function formatWhatsAppMessage(params: {
 
   if (params.mode === 'thanks') {
     const urBlock = [
-      'بِسْمِ اللّٰہِ الرَّحْمٰنِ الرَّحِیْمِ',
-      '',
       'السلام علیکم ورحمۃ اللّٰہ وبرکاتہ',
       `*بخدمتِ گرامی: ${salutation.ur}*`,
       '',
       '*اظہارِ تشکر*',
-      'ہم تہہ دل سے آپ کے شکر گزار ہیں کہ آپ نے ہمارے نورِ نظر *احمد رضا* کی محفلِ عقد و دعوتِ ولیمہ میں شرکت فرما کر ہماری خوشیوں کو دوبالا کیا۔ آپ کی دعاؤں اور نیک تمناؤں کے لیے جزاکم اللّٰہ خیراً۔',
-      params.note?.trim() ? `\n${params.note.trim()}` : '',
+      'ہمارے نورِ نظر *احمد رضا* کی محفلِ عقد و دعوتِ ولیمہ میں شرکت اور دعاؤں کے لیے تہہ دل سے شکر گزار ہیں۔',
       '',
-      `تشکر کا کارڈ دیکھنے کے لیے لنک کھولیں:\n${params.inviteUrl}`,
+      `تشکر کارڈ دیکھیں:\n${params.inviteUrl}`,
       '',
-      'والسلام،',
       '*مولانا محمد رفیع الدین اشرفی و اہلِ خانہ* (پربھنی)',
-    ]
-      .filter((line) => line !== undefined)
-      .join('\n')
-      .replace(/\n{3,}/g, '\n\n');
+    ].join('\n');
 
     const enBlock = [
-      'Assalamu Alaikum wa Rahmatullahi wa Barakatuh',
-      `*Respected ${salutation.en},*`,
+      'Assalamu Alaikum,',
+      `*Dear ${salutation.en},*`,
       '',
-      '*Izhar-e-Tashakkur (Heartfelt Gratitude)*',
-      'Thank you sincerely for gracing the Wedding Ceremony & Valima Reception of our son *Ahmed Raza* with *Binish Anam*. Your presence and prayers meant the world to our family.',
-      params.note?.trim() ? `\n${params.note.trim()}` : '',
+      '*Izhar-e-Tashakkur*',
+      'Thank you sincerely for gracing the wedding celebrations of *Ahmed Raza & Binish Anam* and for your prayers.',
       '',
-      `View our gratitude note here:\n${params.inviteUrl}`,
+      `View gratitude note:\n${params.inviteUrl}`,
       '',
-      'Warm regards,',
-      '*Maulana Muhammad Rafiuddin Ashrafi & Family*, Parbhani',
-    ]
-      .filter(Boolean)
-      .join('\n');
+      '*Maulana Muhammad Rafiuddin Ashrafi & Family*',
+    ].join('\n');
 
     if (params.lang === 'ur') return urBlock;
     if (params.lang === 'en') return enBlock;
     return `${urBlock}\n\n──────────────\n\n${enBlock}`;
   }
 
-  const eventsUr: string[] = [];
-  const eventsEn: string[] = [];
-
-  if (params.inviteScope === 'nikah_valima' || params.inviteScope === 'full') {
-    eventsUr.push(
-      `• *محفلِ عقد:* ۱ جنوری ۲۰۲۷ء بمطابق ۲۲ رجب ۱۴۴۸ھ، بروز جمعہ بعد نمازِ عصر\n  مسجد حضرت بلال، گرینڈ کارنر، پربھنی`
-    );
-    eventsEn.push(
-      `• *Wedding Ceremony (Nikah):* Friday, 1st Jan 2027 (After Asar)\n  Hazrat Bilal Masjid, Grand Corner, Parbhani`
-    );
-  }
-  if (params.inviteScope === 'full') {
-    eventsUr.push(
-      `• *دعوتِ طعامِ عقد:* ۱ جنوری ۲۰۲۷ء، بروز جمعہ بعد نمازِ مغرب\n  علی گارڈن فنکشن ہال، درگاہ روڈ، پربھنی`
-    );
-    eventsEn.push(
-      `• *Nikah Dinner:* Friday, 1st Jan 2027 (After Magrib)\n  Ali Garden Function Hall, Dargah Road, Parbhani`
-    );
-  }
-  if (params.inviteScope === 'nikah_valima' || params.inviteScope === 'full' || params.inviteScope === 'valima') {
-    eventsUr.push(
-      `• *دعوتِ ولیمہ (طعام):* ۲ جنوری ۲۰۲۷ء بمطابق ۲۳ رجب ۱۴۴۸ھ، بروز ہفتہ بعد نمازِ مغرب\n  علی گارڈن فنکشن ہال، درگاہ روڈ، پربھنی`
-    );
-    eventsEn.push(
-      `• *Valima Reception (Dinner):* Saturday, 2nd Jan 2027 (23 Rajab 1448 H.), After Magrib\n  Ali Garden Function Hall, Dargah Road, Parbhani`
-    );
-  }
-
   const headingUr =
     params.inviteScope === 'full'
-      ? 'مکمل دعوت نامہ — عقد، طعامِ عقد و ولیمہ'
+      ? 'دعوت نامہ — محفلِ عقد، طعام و ولیمہ'
       : params.inviteScope === 'valima'
-      ? 'دعوتِ ولیمہ مسنونہ'
+      ? 'دعوتِ ولیمہ مسنونہ (۲ جنوری)'
       : 'دعوت نامہ — محفلِ عقد و ولیمہ';
 
   const headingEn =
     params.inviteScope === 'full'
-      ? 'Wedding, Nikah Dinner & Valima Invitation'
+      ? 'Nikah, Nikah Dinner & Valima'
       : params.inviteScope === 'valima'
-      ? 'Valima Reception Invitation'
-      : 'Wedding Ceremony (Nikah) & Valima Invitation';
+      ? 'Valima Dinner (2nd Jan 2027)'
+      : 'Wedding (Nikah) & Valima';
+
+  const dateLineEn =
+    params.inviteScope === 'valima'
+      ? '2nd Jan 2027'
+      : '1st & 2nd Jan 2027';
 
   const urInvite = [
-    'بِسْمِ اللّٰہِ الرَّحْمٰنِ الرَّحِیْمِ',
-    '',
     'السلام علیکم ورحمۃ اللّٰہ وبرکاتہ',
     `*بخدمتِ گرامی: ${salutation.ur}*`,
     '',
     `*${headingUr}*`,
-    'نہایت ادب و احترام کے ساتھ ہمارے نورِ نظر *احمد رضا* ہمراہ *بنش انعم* کی خوشی کے موقع پر آپ کو شرکت کی پرخلوص دعوت دی جاتی ہے۔',
+    'ہمارے نورِ نظر *احمد رضا* ہمراہ *بنش انعم* کی شادی کے موقع پر آپ کو شرکت کی پرخلوص دعوت ہے۔',
     '',
-    ...eventsUr,
-    params.note?.trim() ? `\n${params.note.trim()}` : '',
+    `دعوت نامہ دیکھنے کے لیے لنک کھولیں:\n${params.inviteUrl}`,
     '',
-    `آپ کا خصوصی ڈیجیٹل دعوت نامہ:\n${params.inviteUrl}`,
-    '',
-    'الداعی:',
-    '*مولانا محمد رفیع الدین اشرفی و اہلِ خانہ*',
-    'درگاہ روڈ، پربھنی',
-  ]
-    .filter((line) => line !== undefined)
-    .join('\n')
-    .replace(/\n{3,}/g, '\n\n');
+    '*مولانا محمد رفیع الدین اشرفی و اہلِ خانہ* (پربھنی)',
+  ].join('\n');
 
   const enInvite = [
-    'Assalamu Alaikum wa Rahmatullahi wa Barakatuh',
+    'Assalamu Alaikum,',
     `*Dear ${salutation.en},*`,
     '',
-    `*${headingEn}*`,
-    'With immense pleasure, we cordially invite you to grace the auspicious wedding celebrations of our son *Ahmed Raza* (B.E. Mechanical) with *Binish Anam* (B.Tech. Food).',
+    `You are cordially invited to the *${headingEn}* of *Ahmed Raza & Binish Anam* (${dateLineEn}, Parbhani).`,
     '',
-    ...eventsEn,
-    params.note?.trim() ? `\n${params.note.trim()}` : '',
+    `Open invitation card:\n${params.inviteUrl}`,
     '',
-    `Open your personal invitation card:\n${params.inviteUrl}`,
-    '',
-    'With regards,',
-    '*Mrs. & Mr. Maulana Muhammad Rafiuddin Ashrafi*',
-    'Dargah Road, Parbhani',
-  ]
-    .filter((line) => line !== undefined)
-    .join('\n')
-    .replace(/\n{3,}/g, '\n\n');
+    'Regards,',
+    '*Maulana Muhammad Rafiuddin Ashrafi & Family*',
+  ].join('\n');
 
   if (params.lang === 'ur') return urInvite;
   if (params.lang === 'en') return enInvite;
