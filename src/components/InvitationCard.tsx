@@ -448,22 +448,24 @@ export function InvitationCard({
                         : ''
                     }`}
                   >
-                    <div className="space-y-3">
-                      <h2 className="font-urdu text-3xl sm:text-4xl text-[#5E1159]">
+                    <div className="space-y-4">
+                      <h2 className="font-urdu text-3xl sm:text-4xl text-[#5E1159] leading-[2.4] py-1 px-2">
                         {urduHeading}
                       </h2>
 
-                      <div className="pt-1 space-y-1">
-                        <p className="font-urdu text-2xl sm:text-[32px] text-[#5E1159] leading-[2]">
-                          <span className="text-sm sm:text-base text-[#4A191B] ml-2">
+                      <div className="pt-1 space-y-2">
+                        <div className="flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1 px-2">
+                          <span className="font-urdu-tight text-sm sm:text-base text-[#4A191B] px-1">
                             {WEDDING_DATA.groom.titleUr}
                           </span>
-                          {WEDDING_DATA.groom.nameUr}
-                          <span className="text-sm sm:text-base text-[#4A191B] mr-2">
+                          <span className="font-urdu text-3xl sm:text-[34px] text-[#5E1159] leading-[2.4] px-2">
+                            {WEDDING_DATA.groom.nameUr}
+                          </span>
+                          <span className="font-urdu-tight text-sm sm:text-base text-[#4A191B] px-1">
                             {WEDDING_DATA.groom.duaUr}
                           </span>
-                        </p>
-                        <p className="text-xs text-[#5C524A]" dir="ltr">
+                        </div>
+                        <p className="text-xs text-[#5C524A] pt-0.5" dir="ltr">
                           ({WEDDING_DATA.groom.degree})
                         </p>
                         <p className="font-urdu-tight text-sm sm:text-base text-[#1F1B18]">
@@ -471,19 +473,21 @@ export function InvitationCard({
                         </p>
                       </div>
 
-                      <p className="font-urdu-tight text-base text-[#A67C2E]">ہمراہ</p>
+                      <p className="font-urdu-tight text-base text-[#A67C2E] py-1">ہمراہ</p>
 
-                      <div className="space-y-1">
-                        <p className="font-urdu text-2xl sm:text-[32px] text-[#5E1159] leading-[2]">
-                          <span className="text-sm sm:text-base text-[#4A191B] ml-2">
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1 px-2">
+                          <span className="font-urdu-tight text-sm sm:text-base text-[#4A191B] px-1">
                             {WEDDING_DATA.bride.titleUr}
                           </span>
-                          {WEDDING_DATA.bride.nameUr}
-                          <span className="text-sm sm:text-base text-[#4A191B] mr-2">
+                          <span className="font-urdu text-3xl sm:text-[34px] text-[#5E1159] leading-[2.4] px-2">
+                            {WEDDING_DATA.bride.nameUr}
+                          </span>
+                          <span className="font-urdu-tight text-sm sm:text-base text-[#4A191B] px-1">
                             {WEDDING_DATA.bride.duaUr}
                           </span>
-                        </p>
-                        <p className="text-xs text-[#5C524A]" dir="ltr">
+                        </div>
+                        <p className="text-xs text-[#5C524A] pt-0.5" dir="ltr">
                           ({WEDDING_DATA.bride.degree})
                         </p>
                         <p className="font-urdu-tight text-sm sm:text-base text-[#1F1B18]">
@@ -491,7 +495,7 @@ export function InvitationCard({
                         </p>
                       </div>
 
-                      <p className="font-urdu text-sm sm:text-base text-[#4A191B] leading-[2.3] max-w-md mx-auto pt-1">
+                      <p className="font-urdu text-sm sm:text-base text-[#4A191B] leading-[2.4] max-w-md mx-auto pt-2 px-2">
                         سے رشتہ مناکحت انجام پانا بفضلِ تعالیٰ طے پایا ہے، لہٰذا{' '}
                         {inviteScope === 'full'
                           ? 'محفلِ عقد، دعوتِ طعامِ عقد و ضیافتِ ولیمہ میں آپ کی شرکت و طعام کے متمنی:'
@@ -500,14 +504,14 @@ export function InvitationCard({
                           : 'محفلِ عقد میں شرکت اور ضیافتِ ولیمہ میں طعام کے متمنی:'}
                       </p>
 
-                      <div className="pt-1 space-y-0.5">
-                        <p className="font-urdu text-xl sm:text-2xl text-[#5E1159]">
+                      <div className="pt-2 space-y-1.5">
+                        <p className="font-urdu text-xl sm:text-2xl text-[#5E1159] leading-[2.4] px-2">
                           {WEDDING_DATA.host.ur}
                         </p>
-                        <p className="font-urdu-tight text-xs sm:text-sm text-[#5C524A]">
+                        <p className="font-urdu-tight text-xs sm:text-sm text-[#5C524A] leading-[2.1]">
                           ({WEDDING_DATA.host.rolesUr})
                         </p>
-                        <p className="font-urdu-tight text-xs sm:text-sm text-[#5C524A]">
+                        <p className="font-urdu-tight text-xs sm:text-sm text-[#5C524A] leading-[2.1]">
                           {WEDDING_DATA.host.addressUr}
                         </p>
                       </div>

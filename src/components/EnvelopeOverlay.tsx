@@ -47,23 +47,8 @@ export function EnvelopeOverlay({
     generalSalutationId
   );
 
-  const scopeTitleUr =
-    mode === 'thanks'
-      ? 'اظہارِ تشکر'
-      : inviteScope === 'full'
-      ? 'مکمل دعوت نامہ — عقد، طعام و ولیمہ'
-      : inviteScope === 'valima'
-      ? 'دعوتِ ولیمہ مسنونہ'
-      : 'دعوت نامہ — عقد و ولیمہ';
-
-  const scopeTitleEn =
-    mode === 'thanks'
-      ? 'Heartfelt Gratitude'
-      : inviteScope === 'full'
-      ? 'Nikah, Nikah Dinner & Valima'
-      : inviteScope === 'valima'
-      ? 'Valima Reception Invitation'
-      : 'Wedding Ceremony & Valima';
+  const scopeTitleUr = mode === 'thanks' ? 'اظہارِ تشکر' : 'دعوت نامہ';
+  const scopeTitleEn = mode === 'thanks' ? 'Izhar-e-Tashakkur' : 'Dawat Nama';
 
   function handleOpenClick() {
     if (isOpening) return;
@@ -91,9 +76,6 @@ export function EnvelopeOverlay({
           <p className="font-arabic text-xl sm:text-2xl text-[#E5D4AD] animate-gold-glow" dir="rtl">
             {WEDDING_DATA.bismillahArabic}
           </p>
-          <p className="text-xs tracking-[0.2em] text-[#C9A65C]/85">
-            {mode === 'thanks' ? 'Izhar-e-Tashakkur' : 'Dawat Nama'}
-          </p>
         </div>
 
         <div className="animate-fade-up animate-delay-2">
@@ -102,12 +84,12 @@ export function EnvelopeOverlay({
 
         <div className="mt-5 mb-6 space-y-1.5 animate-fade-up animate-delay-2">
           {lang !== 'en' && (
-            <p className="font-urdu text-2xl sm:text-3xl text-[#F4EFE6]" dir="rtl">
+            <p className="font-urdu text-3xl sm:text-4xl text-[#F4EFE6] leading-[2.4] py-1 px-2" dir="rtl">
               {scopeTitleUr}
             </p>
           )}
           {lang !== 'ur' && (
-            <p className="font-display text-2xl sm:text-3xl font-medium text-[#E5D4AD] tracking-wide">
+            <p className="font-display text-3xl sm:text-4xl font-semibold text-[#E5D4AD] tracking-wide">
               {scopeTitleEn}
             </p>
           )}
